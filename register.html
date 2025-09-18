@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Servicio - Grupo 8</title>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+       
+    <style>
+        body { 
+            font-family: Arial, sans-serif; 
+            margin: 40px; 
+            background-color: #f8f9fa;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background-color: #fff;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, input[type="text"], input[type="number"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            width: 300px;
+        }
+        input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+        .checkbox-group {
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+        .hidden {
+            display: none;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        button.cancel {
+            background-color: #e74c3c;
+        }
+        button.cancel:hover {
+            background-color: #c0392b;
+        }
+        button.action {
+            background-color: #2ecc71;
+        }
+        button.action:hover {
+            background-color: #27ae60;
+        }
+        .loading { color: #666; }
+        .error { color: red; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            position: sticky;
+            top: 0;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow: auto;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 700px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .close {
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+        .close:hover {
+            color: #000;
+        }
+        @media (max-width: 768px) {
+            body {
+                margin: 20px;
+            }
+            .container {
+                padding: 15px;
+            }
+            select, input[type="text"], input[type="number"] {
+                width: 100%;
+            }
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registro de Servicio - Grupo 8</h1>
+        
+        <!-- Formulario de registro -->
+        <div class="form-section">
+            <h2>Nuevo Registro</h2>
+            
+            <div class="form-group">
+                <label for="publisherDropdown">Publicador:</label>
+                <select id="publisherDropdown">
+                    <option value="" class="loading">Cargando publicadores...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="monthDropdown">Mes de servicio:</label>
+                <select id="monthDropdown">
+                    <option value="">Seleccionar mes</option>
+                    <option value="Enero">Enero</option>
+                    <option value="Febrero">Febrero</option>
+                    <option value="Marzo">Marzo</option>
+                    <option value="Abril">Abril</option>
+                    <option value="Mayo">Mayo</option>
+                    <option value="Junio">Junio</option>
+                    <option value="Julio">Julio</option>
+                    <option value="Agosto">Agosto</option>
+                    <option value="Septiembre">Septiembre</option>
+                    <option value="Octubre">Octubre</option>
+                    <option value="Noviembre">Noviembre</option>
+                    <option value="Diciembre">Diciembre</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="privilegeDropdown">Privilegio:</label>
+                <select id="privilegeDropdown">
+                    <option value="">Seleccionar privilegio</option>
+                    <option value="Publicador">Publicador</option>
+                    <option value="Precursor auxiliar">Precursor auxiliar</option>
+                    <option value="Precursor regular">Precursor regular</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="activityCheckbox"> Registro actividad
+                </label>
+            </div>
+            
+            <!-- Campos condicionales para Publicador -->
+            <div id="publisherFields" class="hidden">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="publisherStudiesCheckbox"> Registrar estudios bíblicos
+                    </label>
+                    
+                    <div id="publisherStudiesField" class="hidden form-group">
+                        <label for="publisherStudiesCount">Número de estudios bíblicos (1-20):</label>
+                        <input type="number" id="publisherStudiesCount" min="1" max="20" oninput="validateNumberInput(this)">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Campos condicionales para Precursores -->
+            <div id="pioneerFields" class="hidden">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="pioneerStudiesCheckbox"> Registrar estudios bíblicos
+                    </label>
+                    
+                    <div id="pioneerStudiesField" class="hidden form-group">
+                        <label for="pioneerStudiesCount">Número de estudios bíblicos (1-20):</label>
+                        <input type="number" id="pioneerStudiesCount" min="1" max="20" oninput="validateNumberInput(this)">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="hoursField">Horas:</label>
+                    <input type="number" id="hoursField" min="0" oninput="validateNumberInput(this)">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="observationsField">Observaciones:</label>
+                <input type="text" id="observationsField">
+            </div>
+            
+            <div class="form-buttons">
+                <button id="addButton" class="action">Agregar Registro</button>
+                <button id="clearButton" class="cancel">Cancelar</button>
+                <button id="exitButton">Salir</button>
+            </div>
+        </div>
+        
+        <!-- Lista de registros -->
+        <div class="form-section">
+            <h2>Registros del Mes Actual y Anterior</h2>
+            <div id="recordsList">
+                <p class="loading">Cargando registros...</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar registros -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Editar Registro</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="editPublisherName">Publicador:</label>
+                <input type="text" id="editPublisherName" disabled>
+            </div>
+            
+            <div class="form-group">
+                <label for="editMonth">Mes de servicio:</label>
+                <select id="editMonth">
+                    <option value="Enero">Enero</option>
+                    <option value="Febrero">Febrero</option>
+                    <option value="Marzo">Marzo</option>
+                    <option value="Abril">Abril</option>
+                    <option value="Mayo">Mayo</option>
+                    <option value="Junio">Junio</option>
+                    <option value="Julio">Julio</option>
+                    <option value="Agosto">Agosto</option>
+                    <option value="Septiembre">Septiembre</option>
+                    <option value="Octubre">Octubre</option>
+                    <option value="Noviembre">Noviembre</option>
+                    <option value="Diciembre">Diciembre</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="editPrivilege">Privilegio:</label>
+                <select id="editPrivilege">
+                    <option value="Publicador">Publicador</option>
+                    <option value="Precursor auxiliar">Precursor auxiliar</option>
+                    <option value="Precursor regular">Precursor regular</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="editActivityCheckbox"> Registro actividad
+                </label>
+            </div>
+            
+            <!-- Campos condicionales para edición de Publicador -->
+            <div id="editPublisherFields" class="hidden">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="editPublisherStudiesCheckbox"> Registrar estudios bíblicos
+                    </label>
+                    
+                    <div id="editPublisherStudiesField" class="hidden form-group">
+                        <label for="editPublisherStudiesCount">Número de estudios bíblicos (1-20):</label>
+                        <input type="number" id="editPublisherStudiesCount" min="1" max="20" oninput="validateNumberInput(this)">
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Campos condicionales para edición de Precursores -->
+            <div id="editPioneerFields" class="hidden">
+                <div class="checkbox-group">
+                    <label>
+                        <input type="checkbox" id="editPioneerStudiesCheckbox"> Registrar estudios bíblicos
+                    </label>
+                    
+                    <div id="editPioneerStudiesField" class="hidden form-group">
+                        <label for="editPioneerStudiesCount">Número de estudios bíblicos (1-20):</label>
+                        <input type="number" id="editPioneerStudiesCount" min="1" max="20" oninput="validateNumberInput(this)">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="editHoursField">Horas:</label>
+                    <input type="number" id="editHoursField" min="0" oninput="validateNumberInput(this)">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="editObservationsField">Observaciones:</label>
+                <input type="text" id="editObservationsField">
+            </div>
+            
+            <div class="form-buttons">
+                <button id="saveEditButton" class="action">Aceptar</button>
+                <button onclick="closeEditModal()" class="cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Variables globales
+        let currentEditId = null;
+        const months = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const currentMonthIndex = new Date().getMonth();
+        const currentMonthName = months[currentMonthIndex];
+        const previousMonthName = currentMonthIndex === 0 ? 'Diciembre' : months[currentMonthIndex - 1];
+
+        // Function to get publishers from group 8
+        async function getPublishersInGroup8() {
+            try {
+                console.log("Fetching publishers from group 8...");
+                
+                const querySnapshot = await db.collection('publishers')
+                    .where('group', '==', 8)
+                    .get();
+                
+                const publishers = [];
+                
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    publishers.push({
+                        id: doc.id,
+                        name: data.name || '',
+                        lastname: data.lastname || '',
+                        fullName: `${data.name || ''} ${data.lastname || ''}`.trim()
+                    });
+                });
+                
+                // Sort alphabetically by lastname
+                publishers.sort((a, b) => a.lastname.localeCompare(b.lastname));
+                
+                console.log(`Found ${publishers.length} publishers in group 8`);
+                return publishers;
+                
+            } catch (error) {
+                console.error('Error fetching publishers:', error);
+                throw error;
+            }
+        }
+
+        // Function to populate publisher dropdown menu
+        async function populatePublisherDropdown() {
+            const dropdown = document.getElementById('publisherDropdown');
+            
+            try {
+                dropdown.innerHTML = '<option value="" class="loading">Cargando publicadores...</option>';
+                
+                const publishers = await getPublishersInGroup8();
+                
+                if (publishers.length === 0) {
+                    dropdown.innerHTML = '<option value="">No se encontraron publicadores en el grupo 8</option>';
+                    return;
+                }
+                
+                // Clear and populate dropdown
+                dropdown.innerHTML = '';
+                
+                // Add default option
+                const defaultOption = new Option('Seleccionar publicador', '');
+                dropdown.add(defaultOption);
+                
+                // Add publisher options
+                publishers.forEach(publisher => {
+                    const option = new Option(publisher.fullName, publisher.id);
+                    dropdown.add(option);
+                });
+                
+            } catch (error) {
+                console.error('Error populating dropdown:', error);
+                dropdown.innerHTML = '<option value="" class="error">Error al cargar publicadores</option>';
+            }
+        }
+
+        // Function to validate number inputs
+        function validateNumberInput(input) {
+            if (input.value < 0) {
+                input.value = 0;
+            }
+            
+            if (input.hasAttribute('max') && input.value > parseInt(input.getAttribute('max'))) {
+                input.value = input.getAttribute('max');
+            }
+            
+            // Remove any non-numeric characters
+            input.value = input.value.replace(/[^0-9]/g, '');
+        }
+
+        // Function to show/hide fields based on privilege selection
+        function togglePrivilegeFields() {
+            const privilege = document.getElementById('privilegeDropdown').value;
+            const activityChecked = document.getElementById('activityCheckbox').checked;
+            const publisherFields = document.getElementById('publisherFields');
+            const pioneerFields = document.getElementById('pioneerFields');
+            
+            // Reset all fields first
+            publisherFields.classList.add('hidden');
+            pioneerFields.classList.add('hidden');
+            document.getElementById('publisherStudiesField').classList.add('hidden');
+            document.getElementById('pioneerStudiesField').classList.add('hidden');
+            
+            if (!activityChecked) return;
+            
+            if (privilege === 'Publicador') {
+                publisherFields.classList.remove('hidden');
+                
+                // Show studies field if checkbox is checked
+                if (document.getElementById('publisherStudiesCheckbox').checked) {
+                    document.getElementById('publisherStudiesField').classList.remove('hidden');
+                }
+            } else if (privilege === 'Precursor auxiliar' || privilege === 'Precursor regular') {
+                pioneerFields.classList.remove('hidden');
+                
+                // Show studies field if checkbox is checked
+                if (document.getElementById('pioneerStudiesCheckbox').checked) {
+                    document.getElementById('pioneerStudiesField').classList.remove('hidden');
+                }
+            }
+        }
+
+        // Function to get service records for current or previous month
+        async function getServiceRecords() {
+            try {
+                console.log("Fetching service records...");
+                
+                const recordsList = document.getElementById('recordsList');
+                recordsList.innerHTML = '<p class="loading">Cargando registros...</p>';
+                
+                // Get records for current and previous month
+                const querySnapshot = await db.collection('service_register')
+                    .where('month', 'in', [currentMonthName, previousMonthName])
+                    .orderBy('timestamp', 'desc')
+                    .get();
+                
+                if (querySnapshot.empty) {
+                    recordsList.innerHTML = '<p>No se encontraron registros para el mes actual o anterior.</p>';
+                    return;
+                }
+                
+                const records = [];
+                querySnapshot.forEach((doc) => {
+                    const data = doc.data();
+                    records.push({
+                        id: doc.id,
+                        ...data
+                    });
+                });
+                
+                // Display records in a table
+                displayRecords(records);
+                
+            } catch (error) {
+                console.error('Error fetching service records:', error);
+                document.getElementById('recordsList').innerHTML = '<p class="error">Error al cargar los registros.</p>';
+            }
+        }
+
+        // Function to display records in a table
+        function displayRecords(records) {
+            const recordsList = document.getElementById('recordsList');
+            
+            if (records.length === 0) {
+                recordsList.innerHTML = '<p>No se encontraron registros.</p>';
+                return;
+            }
+            
+            let html = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Mes</th>
+                            <th>Privilegio</th>
+                            <th>Horas</th>
+                            <th>Estudios</th>
+                            <th>Observaciones</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            records.forEach(record => {
+                html += `
+                    <tr>
+                        <td>${record.publisherName || ''}</td>
+                        <td>${record.month || ''}</td>
+                        <td>${record.privilege || ''}</td>
+                        <td>${record.hours || '0'}</td>
+                        <td>${record.studiesCount || '0'}</td>
+                        <td>${record.observations || ''}</td>
+                        <td>
+                            <button onclick="openEditModal('${record.id}')">Editar</button>
+                            <button onclick="deleteRecord('${record.id}')" class="cancel">Borrar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            recordsList.innerHTML = html;
+        }
+
+        // Function to add a new service record
+        async function addServiceRecord() {
+            try {
+                const publisherId = document.getElementById('publisherDropdown').value;
+                const publisherName = document.getElementById('publisherDropdown').options[document.getElementById('publisherDropdown').selectedIndex].text;
+                const month = document.getElementById('monthDropdown').value;
+                const privilege = document.getElementById('privilegeDropdown').value;
+                const activity = document.getElementById('activityCheckbox').checked;
+                const observations = document.getElementById('observationsField').value;
+                
+                // Validation
+                if (!publisherId || !month || !privilege) {
+                    alert('Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+                
+                let recordData = {
+                    publisherId: publisherId,
+                    publisherName: publisherName,
+                    month: month,
+                    privilege: privilege,
+                    hasActivity: activity,
+                    observations: observations,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                // Add fields based on privilege and activity
+                if (activity) {
+                    if (privilege === 'Publicador') {
+                        const hasStudies = document.getElementById('publisherStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            const studiesCount = parseInt(document.getElementById('publisherStudiesCount').value) || 0;
+                            if (studiesCount < 1 || studiesCount > 20) {
+                                alert('El número de estudios bíblicos debe estar entre 1 y 20.');
+                                return;
+                            }
+                            recordData.studiesCount = studiesCount;
+                        }
+                    } else if (privilege === 'Precursor auxiliar' || privilege === 'Precursor regular') {
+                        const hasStudies = document.getElementById('pioneerStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            const studiesCount = parseInt(document.getElementById('pioneerStudiesCount').value) || 0;
+                            if (studiesCount < 1 || studiesCount > 20) {
+                                alert('El número de estudios bíblicos debe estar entre 1 y 20.');
+                                return;
+                            }
+                            recordData.studiesCount = studiesCount;
+                        }
+                        
+                        const hours = parseInt(document.getElementById('hoursField').value) || 0;
+                        if (hours < 0) {
+                            alert('Las horas no pueden ser negativas.');
+                            return;
+                        }
+                        recordData.hours = hours;
+                    }
+                }
+                
+                // Add record to Firestore
+                await db.collection('service_register').add(recordData);
+                
+                console.log('Record added successfully');
+                alert('Registro agregado correctamente.');
+                
+                // Clear form
+                clearForm();
+                
+                // Refresh records list
+                getServiceRecords();
+                
+            } catch (error) {
+                console.error('Error adding record:', error);
+                alert('Error al agregar el registro: ' + error.message);
+            }
+        }
+
+        // Function to clear the form
+        function clearForm() {
+            document.getElementById('publisherDropdown').value = '';
+            document.getElementById('monthDropdown').value = '';
+            document.getElementById('privilegeDropdown').value = '';
+            document.getElementById('activityCheckbox').checked = false;
+            document.getElementById('publisherStudiesCheckbox').checked = false;
+            document.getElementById('pioneerStudiesCheckbox').checked = false;
+            document.getElementById('publisherStudiesCount').value = '';
+            document.getElementById('pioneerStudiesCount').value = '';
+            document.getElementById('hoursField').value = '';
+            document.getElementById('observationsField').value = '';
+            
+            // Hide all conditional fields
+            document.getElementById('publisherFields').classList.add('hidden');
+            document.getElementById('pioneerFields').classList.add('hidden');
+            document.getElementById('publisherStudiesField').classList.add('hidden');
+            document.getElementById('pioneerStudiesField').classList.add('hidden');
+        }
+
+        // Function to open edit modal
+        async function openEditModal(recordId) {
+            try {
+                currentEditId = recordId;
+                
+                // Get record data
+                const doc = await db.collection('service_register').doc(recordId).get();
+                
+                if (!doc.exists) {
+                    alert('El registro no existe.');
+                    return;
+                }
+                
+                const record = doc.data();
+                
+                // Populate form fields
+                document.getElementById('editPublisherName').value = record.publisherName || '';
+                document.getElementById('editMonth').value = record.month || '';
+                document.getElementById('editPrivilege').value = record.privilege || '';
+                document.getElementById('editActivityCheckbox').checked = record.hasActivity || false;
+                document.getElementById('editObservationsField').value = record.observations || '';
+                
+                // Set privilege-specific fields
+                if (record.privilege === 'Publicador') {
+                    document.getElementById('editPublisherStudiesCheckbox').checked = record.hasStudies || false;
+                    document.getElementById('editPublisherStudiesCount').value = record.studiesCount || '';
+                } else {
+                    document.getElementById('editPioneerStudiesCheckbox').checked = record.hasStudies || false;
+                    document.getElementById('editPioneerStudiesCount').value = record.studiesCount || '';
+                    document.getElementById('editHoursField').value = record.hours || '';
+                }
+                
+                // Show/hide appropriate fields
+                toggleEditPrivilegeFields();
+                
+                // Show modal
+                document.getElementById('editModal').style.display = 'block';
+                
+            } catch (error) {
+                console.error('Error opening edit modal:', error);
+                alert('Error al cargar el registro para editar: ' + error.message);
+            }
+        }
+
+        // Function to close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            currentEditId = null;
+        }
+
+        // Function to toggle edit privilege fields
+        function toggleEditPrivilegeFields() {
+            const privilege = document.getElementById('editPrivilege').value;
+            const activityChecked = document.getElementById('editActivityCheckbox').checked;
+            const publisherFields = document.getElementById('editPublisherFields');
+            const pioneerFields = document.getElementById('editPioneerFields');
+            
+            // Reset all fields first
+            publisherFields.classList.add('hidden');
+            pioneerFields.classList.add('hidden');
+            document.getElementById('editPublisherStudiesField').classList.add('hidden');
+            document.getElementById('editPioneerStudiesField').classList.add('hidden');
+            
+            if (!activityChecked) return;
+            
+            if (privilege === 'Publicador') {
+                publisherFields.classList.remove('hidden');
+                
+                if (document.getElementById('editPublisherStudiesCheckbox').checked) {
+                    document.getElementById('editPublisherStudiesField').classList.remove('hidden');
+                }
+            } else if (privilege === 'Precursor auxiliar' || privilege === 'Precursor regular') {
+                pioneerFields.classList.remove('hidden');
+                
+                if (document.getElementById('editPioneerStudiesCheckbox').checked) {
+                    document.getElementById('editPioneerStudiesField').classList.remove('hidden');
+                }
+            }
+        }
+
+        // Function to save edited record
+        async function saveEditedRecord() {
+            try {
+                if (!currentEditId) return;
+                
+                const month = document.getElementById('editMonth').value;
+                const privilege = document.getElementById('editPrivilege').value;
+                const activity = document.getElementById('editActivityCheckbox').checked;
+                const observations = document.getElementById('editObservationsField').value;
+                
+                // Validation
+                if (!month || !privilege) {
+                    alert('Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+                
+                let recordData = {
+                    month: month,
+                    privilege: privilege,
+                    hasActivity: activity,
+                    observations: observations,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                // Add fields based on privilege and activity
+                if (activity) {
+                    if (privilege === 'Publicador') {
+                        const hasStudies = document.getElementById('editPublisherStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            const studiesCount = parseInt(document.getElementById('editPublisherStudiesCount').value) || 0;
+                            if (studiesCount < 1 || studiesCount > 20) {
+                                alert('El número de estudios bíblicos debe estar entre 1 y 20.');
+                                return;
+                            }
+                            recordData.studiesCount = studiesCount;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        
+                        // Clear pioneer-specific fields
+                        recordData.hours = 0;
+                    } else if (privilege === 'Precursor auxiliar' || privilege === 'Precursor regular') {
+                        const hasStudies = document.getElementById('editPioneerStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            const studiesCount = parseInt(document.getElementById('editPioneerStudiesCount').value) || 0;
+                            if (studiesCount < 1 || studiesCount > 20) {
+                                alert('El número de estudios bíblicos debe estar entre 1 y 20.');
+                                return;
+                            }
+                            recordData.studiesCount = studiesCount;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        
+                        const hours = parseInt(document.getElementById('editHoursField').value) || 0;
+                        if (hours < 0) {
+                            alert('Las horas no pueden ser negativas.');
+                            return;
+                        }
+                        recordData.hours = hours;
+                    }
+                } else {
+                    // Clear all activity-related fields if no activity
+                    recordData.hasStudies = false;
+                    recordData.studiesCount = 0;
+                    recordData.hours = 0;
+                }
+                
+                // Update record in Firestore
+                await db.collection('service_register').doc(currentEditId).update(recordData);
+                
+                console.log('Record updated successfully');
+                alert('Registro actualizado correctamente.');
+                
+                // Close modal
+                closeEditModal();
+                
+                // Refresh records list
+                getServiceRecords();
+                
+            } catch (error) {
+                console.error('Error updating record:', error);
+                alert('Error al actualizar el registro: ' + error.message);
+            }
+        }
+
+        // Function to delete a record
+        async function deleteRecord(recordId) {
+            if (!confirm('¿Está seguro de que desea eliminar este registro? Esta acción no se puede deshacer.')) {
+                return;
+            }
+            
+            try {
+                await db.collection('service_register').doc(recordId).delete();
+                console.log('Record deleted successfully');
+                alert('Registro eliminado correctamente.');
+                
+                // Refresh records list
+                getServiceRecords();
+                
+            } catch (error) {
+                console.error('Error deleting record:', error);
+                alert('Error al eliminar el registro: ' + error.message);
+            }
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Populate the publisher dropdown
+            populatePublisherDropdown();
+            
+            // Load service records
+            getServiceRecords();
+            
+            // Set up event listeners
+            document.getElementById('privilegeDropdown').addEventListener('change', togglePrivilegeFields);
+            document.getElementById('activityCheckbox').addEventListener('change', togglePrivilegeFields);
+            document.getElementById('publisherStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('publisherStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            document.getElementById('pioneerStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('pioneerStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            
+            // Edit modal event listeners
+            document.getElementById('editPrivilege').addEventListener('change', toggleEditPrivilegeFields);
+            document.getElementById('editActivityCheckbox').addEventListener('change', toggleEditPrivilegeFields);
+            document.getElementById('editPublisherStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('editPublisherStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            document.getElementById('editPioneerStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('editPioneerStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            
+            // Add record button
+            document.getElementById('addButton').addEventListener('click', addServiceRecord);
+            
+            // Clear form button
+            document.getElementById('clearButton').addEventListener('click', clearForm);
+            
+            // Exit button
+            document.getElementById('exitButton').addEventListener('click', function() {
+                if (confirm('¿Está seguro de que desea salir?')) {
+                    window.close(); // Note: This may not work in all browsers due to security restrictions
+                }
+            });
+            
+            // Save edit button
+            document.getElementById('saveEditButton').addEventListener('click', saveEditedRecord);
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target === document.getElementById('editModal')) {
+                    closeEditModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

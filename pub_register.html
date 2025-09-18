@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar publicadores</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .form-container {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        input.error {
+            border-color: #e74c3c;
+        }
+        
+        .error-message {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-edit {
+            background-color: #f39c12;
+            color: white;
+            margin-right: 5px;
+        }
+        
+        .btn-edit:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-delete {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-cancel {
+            background-color: #95a5a6;
+            color: white;
+            margin-right: 10px;
+        }
+        
+        .btn-cancel:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-update {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-update:hover {
+            background-color: #27ae60;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .close {
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        
+        /* Confirmation dialog */
+        .confirmation-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .dialog-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            max-width: 90%;
+            text-align: center;
+        }
+        
+        .dialog-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .dialog-buttons button {
+            margin: 0 10px;
+        }
+
+        .status-message {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registrar publicadores</h1>
+        
+        <!-- Mensajes de estado -->
+        <div id="statusMessage" class="status-message"></div>
+        
+        <!-- Formulario para agregar publishers -->
+        <div class="form-container">
+            <h2>Agregar Nuevo Publisher</h2>
+            <form id="publisherForm">
+                <div class="form-group">
+                    <label for="name">Nombre:</label>
+                    <input type="text" id="name" required>
+                    <div class="error-message" id="nameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="lastname">Apellido:</label>
+                    <input type="text" id="lastname" required>
+                    <div class="error-message" id="lastnameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="group">Grupo (1-10):</label>
+                    <input type="number" id="group" min="1" max="10" required>
+                    <div class="error-message" id="groupError"></div>
+                </div>
+                <button type="submit" class="btn-primary">Agregar Publisher</button>
+            </form>
+        </div>
+        
+        <!-- Lista de publishers -->
+        <h2>Lista de Publishers</h2>
+        <table id="publishersTable">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Grupo</th>
+                    <th>Fecha de Creación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="publishersList">
+                <!-- Los datos se cargarán aquí dinámicamente -->
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- Modal para editar -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Publisher</h3>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label for="editName">Nombre:</label>
+                    <input type="text" id="editName" required>
+                    <div class="error-message" id="editNameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="editLastname">Apellido:</label>
+                    <input type="text" id="editLastname" required>
+                    <div class="error-message" id="editLastnameError"></div>
+                </div>
+                <div class="form-group">
+                    <label for="editGroup">Grupo (1-10):</label>
+                    <input type="number" id="editGroup" min="1" max="10" required>
+                    <div class="error-message" id="editGroupError"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-cancel" id="cancelEdit">Cancelar</button>
+                    <button type="submit" class="btn-update">Actualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Diálogo de confirmación para eliminar -->
+    <div class="confirmation-dialog" id="deleteDialog">
+        <div class="dialog-content">
+            <h3>¿Está seguro de eliminar el registro?</h3>
+            <p>Esta acción no se puede deshacer.</p>
+            <div class="dialog-buttons">
+                <button class="btn-cancel" id="cancelDelete">Cancelar</button>
+                <button class="btn-delete" id="confirmDelete">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Firebase (reemplaza con tus propios valores)
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+        
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        
+        // Referencias a elementos del DOM
+        const publisherForm = document.getElementById('publisherForm');
+        const publishersList = document.getElementById('publishersList');
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const deleteDialog = document.getElementById('deleteDialog');
+        const closeModal = document.getElementById('closeModal');
+        const cancelEdit = document.getElementById('cancelEdit');
+        const cancelDelete = document.getElementById('cancelDelete');
+        const confirmDelete = document.getElementById('confirmDelete');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Variables globales
+        let currentEditId = null;
+        let currentDeleteId = null;
+        
+        // Función para mostrar mensajes de estado
+        function showStatusMessage(message, isSuccess = true) {
+            statusMessage.textContent = message;
+            statusMessage.className = isSuccess ? 'status-message success' : 'status-message error';
+            statusMessage.style.display = 'block';
+            
+            // Ocultar el mensaje después de 5 segundos
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // Función para validar nombre y apellido (sin caracteres especiales ni unicode)
+        function validateText(text) {
+            const regex = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+            return regex.test(text);
+        }
+        
+        // Función para validar grupo (solo números enteros entre 1 y 10)
+        function validateGroup(group) {
+            return Number.isInteger(group) && group >= 1 && group <= 10;
+        }
+        
+        // Función para formatear fecha
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            
+            const date = timestamp.toDate();
+            return date.toLocaleDateString('es-ES', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+        
+        // Función para agregar un nuevo publisher
+        publisherForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const lastname = document.getElementById('lastname').value.trim();
+            const group = parseInt(document.getElementById('group').value);
+            
+            // Validaciones
+            let isValid = true;
+            
+            if (!validateText(name)) {
+                document.getElementById('nameError').textContent = 'El nombre no puede contener caracteres especiales ni unicode.';
+                document.getElementById('name').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('nameError').textContent = '';
+                document.getElementById('name').classList.remove('error');
+            }
+            
+            if (!validateText(lastname)) {
+                document.getElementById('lastnameError').textContent = 'El apellido no puede contener caracteres especiales ni unicode.';
+                document.getElementById('lastname').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('lastnameError').textContent = '';
+                document.getElementById('lastname').classList.remove('error');
+            }
+            
+            if (!validateGroup(group)) {
+                document.getElementById('groupError').textContent = 'El grupo debe ser un número entero entre 1 y 10.';
+                document.getElementById('group').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('groupError').textContent = '';
+                document.getElementById('group').classList.remove('error');
+            }
+            
+            if (!isValid) return;
+            
+            try {
+                // Agregar a Firestore
+                await db.collection('publishers').add({
+                    name: name,
+                    lastname: lastname,
+                    group: group,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Limpiar formulario
+                publisherForm.reset();
+                
+                showStatusMessage('Publisher agregado correctamente.', true);
+            } catch (error) {
+                console.error('Error al agregar publisher:', error);
+                showStatusMessage('Error al agregar publisher. Por favor, intenta nuevamente.', false);
+            }
+        });
+        
+        // Función para cargar y mostrar publishers en tiempo real
+        function loadPublishers() {
+            db.collection('publishers').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+                publishersList.innerHTML = '';
+                
+                if (snapshot.empty) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="5" style="text-align: center;">No hay publishers registrados</td>`;
+                    publishersList.appendChild(row);
+                    return;
+                }
+                
+                snapshot.forEach(doc => {
+                    const publisher = doc.data();
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${publisher.name || 'N/A'}</td>
+                        <td>${publisher.lastname || 'N/A'}</td>
+                        <td>${publisher.group || 'N/A'}</td>
+                        <td>${formatDate(publisher.createdAt)}</td>
+                        <td class="actions">
+                            <button class="btn-edit" data-id="${doc.id}">Editar</button>
+                            <button class="btn-delete" data-id="${doc.id}">Eliminar</button>
+                        </td>
+                    `;
+                    
+                    publishersList.appendChild(row);
+                });
+                
+                // Agregar event listeners a los botones de editar y eliminar
+                document.querySelectorAll('.btn-edit').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        openEditModal(id);
+                    });
+                });
+                
+                document.querySelectorAll('.btn-delete').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.getAttribute('data-id');
+                        openDeleteDialog(id);
+                    });
+                });
+            }, error => {
+                console.error('Error al cargar publishers:', error);
+                showStatusMessage('Error al cargar los datos. Por favor, verifica la conexión.', false);
+            });
+        }
+        
+        // Función para abrir el modal de edición
+        async function openEditModal(id) {
+            try {
+                const doc = await db.collection('publishers').doc(id).get();
+                
+                if (doc.exists) {
+                    const publisher = doc.data();
+                    
+                    document.getElementById('editId').value = id;
+                    document.getElementById('editName').value = publisher.name || '';
+                    document.getElementById('editLastname').value = publisher.lastname || '';
+                    document.getElementById('editGroup').value = publisher.group || '';
+                    
+                    currentEditId = id;
+                    editModal.style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Error al cargar publisher para editar:', error);
+                showStatusMessage('Error al cargar los datos para editar.', false);
+            }
+        }
+        
+        // Función para cerrar el modal de edición
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            currentEditId = null;
+            editForm.reset();
+            
+            // Limpiar mensajes de error
+            document.getElementById('editNameError').textContent = '';
+            document.getElementById('editLastnameError').textContent = '';
+            document.getElementById('editGroupError').textContent = '';
+            document.getElementById('editName').classList.remove('error');
+            document.getElementById('editLastname').classList.remove('error');
+            document.getElementById('editGroup').classList.remove('error');
+        }
+        
+        // Función para abrir el diálogo de confirmación de eliminación
+        function openDeleteDialog(id) {
+            currentDeleteId = id;
+            deleteDialog.style.display = 'flex';
+        }
+        
+        // Función para cerrar el diálogo de confirmación de eliminación
+        function closeDeleteDialog() {
+            deleteDialog.style.display = 'none';
+            currentDeleteId = null;
+        }
+        
+        // Event listeners para el modal de edición
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('editName').value.trim();
+            const lastname = document.getElementById('editLastname').value.trim();
+            const group = parseInt(document.getElementById('editGroup').value);
+            
+            // Validaciones
+            let isValid = true;
+            
+            if (!validateText(name)) {
+                document.getElementById('editNameError').textContent = 'El nombre no puede contener caracteres especiales ni unicode.';
+                document.getElementById('editName').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('editNameError').textContent = '';
+                document.getElementById('editName').classList.remove('error');
+            }
+            
+            if (!validateText(lastname)) {
+                document.getElementById('editLastnameError').textContent = 'El apellido no puede contener caracteres especiales ni unicode.';
+                document.getElementById('editLastname').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('editLastnameError').textContent = '';
+                document.getElementById('editLastname').classList.remove('error');
+            }
+            
+            if (!validateGroup(group)) {
+                document.getElementById('editGroupError').textContent = 'El grupo debe ser un número entero entre 1 y 10.';
+                document.getElementById('editGroup').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('editGroupError').textContent = '';
+                document.getElementById('editGroup').classList.remove('error');
+            }
+            
+            if (!isValid) return;
+            
+            try {
+                // Actualizar en Firestore
+                await db.collection('publishers').doc(currentEditId).update({
+                    name: name,
+                    lastname: lastname,
+                    group: group
+                });
+                
+                closeEditModal();
+                showStatusMessage('Publisher actualizado correctamente.', true);
+            } catch (error) {
+                console.error('Error al actualizar publisher:', error);
+                showStatusMessage('Error al actualizar publisher. Por favor, intenta nuevamente.', false);
+            }
+        });
+        
+        closeModal.addEventListener('click', closeEditModal);
+        cancelEdit.addEventListener('click', closeEditModal);
+        
+        // Event listeners para el diálogo de eliminación
+        cancelDelete.addEventListener('click', closeDeleteDialog);
+        
+        confirmDelete.addEventListener('click', async () => {
+            try {
+                await db.collection('publishers').doc(currentDeleteId).delete();
+                closeDeleteDialog();
+                showStatusMessage('Publisher eliminado correctamente.', true);
+            } catch (error) {
+                console.error('Error al eliminar publisher:', error);
+                showStatusMessage('Error al eliminar publisher. Por favor, intenta nuevamente.', false);
+            }
+        });
+        
+        // Cerrar modales al hacer clic fuera del contenido
+        window.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+            if (e.target === deleteDialog) {
+                closeDeleteDialog();
+            }
+        });
+        
+        // Cargar publishers al iniciar la aplicación
+        loadPublishers();
+    </script>
+</body>
+</html>

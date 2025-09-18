@@ -1,0 +1,53 @@
+<html>
+    <head>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+        <!-- Include any additional Firebase services you need -->
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+           
+        <link rel="stylesheet" href="styles.css">
+        <title>Publisher Service Register</title>
+        
+    </head>
+    <body>
+        <div class="container">
+         
+            
+                <header>
+                    <h1>Publisher Management</h1>
+                    <p>Add and view publishers in Firestore</p>
+                </header>
+        
+                <div class="content">
+                    <div class="form-section">
+                        <h2>Add New Publisher</h2>
+                        <form id="publisherForm">
+                            <div class="form-group">
+                                <label for="name">First Name:</label>
+                                <input type="text" id="name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="lastname">Last Name:</label>
+                                <input type="text" id="lastname" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="group">Group (Integer Only):</label>
+                                <input type="number" id="group" step="1" required>
+                            </div>
+                            <button type="submit">Add Publisher</button>
+                        </form>
+                        <div id="message" class="message"></div>
+                    </div>
+        
+                    <div class="publishers-section">
+                        <h2>Existing Publishers</h2>
+                        <div id="publishersList">
+                            <p>Loading publishers...</p>
+                        </div>
+                    </div>
+                </div>
+            <footer>
+        <script src="config.js"></script>
+        <script src="app.js"></script>
+    </body>
+</html>
