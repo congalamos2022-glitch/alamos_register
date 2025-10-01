@@ -1,53 +1,579 @@
-<html>
-    <head>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-        <!-- Include any additional Firebase services you need -->
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-        <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-           
-        <link rel="stylesheet" href="styles.css">
-        <title>Publisher Service Register</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingreso al Sistema</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        body {
+            background-color: #667eea;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+        }
         
-    </head>
-    <body>
-        <div class="container">
-         
+        .login-card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            max-width: 450px;
+            width: 100%;
+            background-color: white;
+        }
+        
+        .card-header {
+            background-color: #f8f9fa;
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+            border-bottom: none;
+        }
+        
+        .card-header h3 {
+            color: #000;
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .card-body {
+            padding: 30px;
+        }
+        
+        .form-floating {
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn-login {
+            background-color: #667eea;
+            border: none;
+            color: white;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-login:hover {
+            background-color: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .welcome-message {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .admin-options {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .forgot-password {
+            text-align: right;
+            margin-top: 10px;
+        }
+        
+        .forgot-password a {
+            color: #6c757d;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        
+        .forgot-password a:hover {
+            color: #667eea;
+        }
+        
+        /* Asegurar que el contenedor ocupe el ancho completo */
+        .container {
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        /* ESTILOS PARA NOTIFICACIONES JQUERY - IDÉNTICOS AL SEGUNDO CÓDIGO */
+        .jquery-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .jquery-alert-content {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            background: #ff9800;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .jquery-alert-icon {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .jquery-alert-message {
+            flex: 1;
+        }
+        
+        .jquery-alert-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+        
+        .jquery-alert-close:hover {
+            opacity: 1;
+        }
+        
+        .jquery-alert-success {
+            background: #28a745 !important;
+        }
+        
+        .jquery-alert-error {
+            background: #dc3545 !important;
+        }
+        
+        .jquery-alert-warning {
+            background: #ff9800 !important;
+        }
+        
+        .jquery-alert-info {
+            background: #17a2b8 !important;
+        }
+
+        /* ESTILOS PARA CONFIRMACIÓN JQUERY - IDÉNTICOS AL SEGUNDO CÓDIGO */
+        .jquery-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: none;
+        }
+        
+        .jquery-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10001;
+            min-width: 400px;
+            max-width: 500px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .jquery-confirm-header {
+            background: #ff9800;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .jquery-confirm-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .jquery-confirm-body {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .jquery-confirm-footer {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .jquery-confirm-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .jquery-confirm-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .jquery-confirm-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .jquery-confirm-accept {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .jquery-confirm-accept:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .jquery-alert {
+                left: 10px;
+                right: 10px;
+                min-width: auto;
+                max-width: none;
+            }
             
-                <header>
-                    <h1>Publisher Management</h1>
-                    <p>Add and view publishers in Firestore</p>
-                </header>
-        
-                <div class="content">
-                    <div class="form-section">
-                        <h2>Add New Publisher</h2>
-                        <form id="publisherForm">
-                            <div class="form-group">
-                                <label for="name">First Name:</label>
-                                <input type="text" id="name" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="lastname">Last Name:</label>
-                                <input type="text" id="lastname" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="group">Group (Integer Only):</label>
-                                <input type="number" id="group" step="1" required>
-                            </div>
-                            <button type="submit">Add Publisher</button>
-                        </form>
-                        <div id="message" class="message"></div>
+            .jquery-confirm {
+                min-width: 90%;
+                max-width: 90%;
+                margin: 0 5%;
+            }
+            
+            .jquery-confirm-footer {
+                flex-direction: column;
+            }
+            
+            .jquery-confirm-btn {
+                width: 100%;
+            }
+        }
+
+        /* Estilos adicionales para mejor compatibilidad móvil */
+        @media (max-width: 576px) {
+            .card-body {
+                padding: 20px;
+            }
+            
+            .card-header {
+                padding: 20px 15px;
+            }
+            
+            .card-header h3 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card login-card">
+            <div class="card-header">
+                <h3 class="mb-0">Congregación Álamos Registro de Servicio</h3>
+            </div>
+            <div class="card-body">
+                <form id="loginForm">
+                    <div class="form-floating mb-3">
+                        <input type="text" class="form-control" id="username" placeholder="Usuario" required>
+                        <label for="username">Usuario</label>
                     </div>
-        
-                    <div class="publishers-section">
-                        <h2>Existing Publishers</h2>
-                        <div id="publishersList">
-                            <p>Loading publishers...</p>
-                        </div>
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                        <label for="password">Contraseña</label>
+                    </div>
+                    <button type="submit" class="btn btn-login w-100">Ingresar</button>
+                    <div class="forgot-password">
+                        <a href="#" id="forgotPassword">Olvidó contraseña</a>
+                    </div>
+                </form>
+                <div id="errorMessage" class="error-message"></div>
+                <div id="welcomeMessage" class="welcome-message"></div>
+                <div id="adminOptions" class="admin-options"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Elementos del DOM
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const forgotPasswordLink = document.getElementById('forgotPassword');
+        const errorMessage = document.getElementById('errorMessage');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const adminOptions = document.getElementById('adminOptions');
+
+        // FUNCIONES DE NOTIFICACIÓN JQUERY - IDÉNTICAS AL SEGUNDO CÓDIGO
+        function showNotification(message, type = 'warning', duration = 5000) {
+            $('.jquery-alert').remove();
+            
+            const iconClass = getIconForType(type);
+            const alertClass = `jquery-alert-${type}`;
+            
+            const notification = $(`
+                <div class="jquery-alert">
+                    <div class="jquery-alert-content ${alertClass}">
+                        <i class="jquery-alert-icon ${iconClass}"></i>
+                        <span class="jquery-alert-message">${message}</span>
+                        <button class="jquery-alert-close">&times;</button>
                     </div>
                 </div>
-            <footer>
-        <script src="config.js"></script>
-        <script src="app.js"></script>
-    </body>
+            `);
+            
+            $('body').append(notification);
+            
+            notification.hide().fadeIn(400);
+            
+            notification.find('.jquery-alert-close').click(function() {
+                closeNotification(notification);
+            });
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    closeNotification(notification);
+                }, duration);
+            }
+            
+            return notification;
+        }
+        
+        function getIconForType(type) {
+            switch(type) {
+                case 'success': return 'bi bi-check-circle-fill';
+                case 'error': return 'bi bi-exclamation-triangle-fill';
+                case 'warning': return 'bi bi-exclamation-triangle-fill';
+                case 'info': return 'bi bi-info-circle-fill';
+                default: return 'bi bi-info-circle-fill';
+            }
+        }
+        
+        function closeNotification(notification) {
+            notification.fadeOut(400, function() {
+                $(this).remove();
+            });
+        }
+        
+        // FUNCIONES DE CONFIRMACIÓN JQUERY - IDÉNTICAS AL SEGUNDO CÓDIGO
+        function showConfirm(message, onAccept, onCancel = null) {
+            // Crear overlay
+            const overlay = $('<div class="jquery-confirm-overlay"></div>');
+            
+            // Crear diálogo de confirmación
+            const confirmDialog = $(`
+                <div class="jquery-confirm">
+                    <div class="jquery-confirm-header">
+                        <h4 class="jquery-confirm-title">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Confirmar acción
+                        </h4>
+                    </div>
+                    <div class="jquery-confirm-body">
+                        ${message}
+                    </div>
+                    <div class="jquery-confirm-footer">
+                        <button class="jquery-confirm-btn jquery-confirm-cancel">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button class="jquery-confirm-btn jquery-confirm-accept">
+                            <i class="bi bi-check-circle"></i> Aceptar
+                        </button>
+                    </div>
+                </div>
+            `);
+            
+            // Agregar al body
+            $('body').append(overlay).append(confirmDialog);
+            
+            // Mostrar con animación
+            overlay.fadeIn(300);
+            confirmDialog.hide().fadeIn(400);
+            
+            // Event listeners para los botones
+            confirmDialog.find('.jquery-confirm-cancel').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            confirmDialog.find('.jquery-confirm-accept').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onAccept) onAccept();
+            });
+            
+            // Cerrar al hacer click en el overlay
+            overlay.click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            // Cerrar con tecla Escape
+            $(document).on('keydown.confirm', function(e) {
+                if (e.key === 'Escape') {
+                    closeConfirm(overlay, confirmDialog);
+                    if (onCancel) onCancel();
+                }
+            });
+        }
+        
+        function closeConfirm(overlay, confirmDialog) {
+            confirmDialog.fadeOut(300, function() {
+                $(this).remove();
+            });
+            overlay.fadeOut(300, function() {
+                $(this).remove();
+            });
+            $(document).off('keydown.confirm');
+        }
+        
+        // Reemplazar funciones de alerta existentes
+        function showError(message) {
+            showNotification(message, 'error', 5000);
+        }
+        
+        function showSuccess(message) {
+            showNotification(message, 'success', 3000);
+        }
+        
+        function showWarning(message) {
+            showNotification(message, 'warning', 4000);
+        }
+        
+        function showInfo(message) {
+            showNotification(message, 'info', 4000);
+        }
+
+        // Manejar envío del formulario
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            // Limpiar mensajes anteriores
+            errorMessage.style.display = 'none';
+            welcomeMessage.style.display = 'none';
+            adminOptions.style.display = 'none';
+
+            try {
+                // Verificar credenciales en Firestore
+                const adminQuery = await db.collection('administrators')
+                    .where('userId', '==', username)
+                    .where('password', '==', password)
+                    .get();
+
+                if (adminQuery.empty) {
+                    throw new Error('Usuario o contraseña incorrectos');
+                }
+
+                const adminDoc = adminQuery.docs[0];
+                const adminData = adminDoc.data();
+
+                // Guardar datos del usuario en sessionStorage
+                sessionStorage.setItem('currentUser', JSON.stringify({
+                    name: adminData.name,
+                    lastname: adminData.lastname,
+                    assigned_group: adminData.assigned_group,
+                    userId: adminData.userId,
+                    master_admin: adminData.master_admin || false,
+                    assistant: adminData.assistant || false,
+                    elder: adminData.elder || false
+                }));
+
+                // Mostrar mensaje de éxito
+                showSuccess(`Bienvenido ${adminData.name} ${adminData.lastname}`);
+
+                // Redirigir después de un breve delay
+                setTimeout(() => {
+                    // Verificar tipo de usuario y redirigir
+                    if (adminData.userId === "saulalcala@2" || adminData.userId === "alvarobarrientos@1") {
+                       window.location.href = 'overseas_and_assistants_landingPage.html';
+                    } else if (adminData.master_admin == true) {
+                        // Administradores
+                        window.location.href = 'administration_landingPage.html';   
+                    } else if (adminData.assistant == true) {
+                        // Superintendentes de grupo y auxiliares
+                        window.location.href = 'overseas_and_assistants_landingPage.html';
+                    } else if (adminData.elder === true) {
+                        // Ancianos o usuarios específicos
+                        window.location.href = 'elders_admin_landingPage.html';
+                    } else {
+                        // Usuario no autorizado
+                        throw new Error('Usuario no autorizado');
+                    }
+                }, 1500);
+
+            } catch (error) {
+                showError(error.message);
+            }
+        });
+
+        // Manejar "Olvidó contraseña"
+        forgotPasswordLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            showInfo('Favor de contactar al administrador: Hno. Carlos Beltran.');
+        });
+    </script>
+</body>
 </html>

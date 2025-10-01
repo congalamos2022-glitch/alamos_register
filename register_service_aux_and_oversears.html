@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Servicio - Auxiliares y Superintendentes</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        body {
+            background: #667eea;
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: #f8f9fa;
+            color: rgb(7, 7, 7);    
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .help-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #667eea !important;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .help-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background-color: #5a6fd8 !important;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .checkbox-group {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #e0f0ff;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Estilos para dropdowns más pequeños y alineados a la izquierda */
+        .form-select-sm {
+            max-width: 300px;
+            margin-right: auto;
+        }
+        
+        /* Estilos para tablas responsivas */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .table th, .table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        /* Botones principales - ESTILOS UNIFICADOS */
+        .btn-action {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+            color: white !important;
+            padding: 12px 24px;
+            font-weight: 600;
+            min-width: 160px;
+        }
+        
+        .btn-action:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            color: white !important;
+        }
+        
+        /* Botón personalizado con el color #667eea */
+        .btn-custom {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+            color: white;
+        }
+        
+        .btn-custom:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            color: white;
+        }
+        
+        .badge-activo {
+            background-color: #28a745;
+        }
+        
+        .badge-inactivo {
+            background-color: #dc3545;
+        }
+        
+        /* Estilos para el modal de ayuda */
+        .help-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .step-number {
+            background-color: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .help-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        /* Encabezado del modal de edición con color personalizado */
+        .modal-header-custom {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        /* ESTILOS MEJORADOS PARA LA TABLA EN MÓVILES */
+        .mobile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .mobile-card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .mobile-card-title {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        
+        .mobile-card-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .mobile-card-field {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .mobile-card-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+        
+        .mobile-card-value {
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        .mobile-card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* MEDIA QUERIES CORREGIDAS */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .form-select-sm {
+                max-width: 100%;
+            }
+            
+            .help-button {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+            }
+            
+            .help-step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 10px;
+                align-self: center;
+            }
+            
+            /* BOTONES UNIFICADOS EN MÓVILES - SOLUCIÓN CORREGIDA */
+            .button-container-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .button-container-mobile .btn {
+                width: 100% !important;
+                padding: 14px 20px !important;
+                font-size: 1rem !important;
+                font-weight: 600 !important;
+                height: 52px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                border: none !important;
+                color: white !important;
+                background-color: #667eea !important;
+                border-color: #667eea !important;
+            }
+            
+            /* ESTILOS ESPECÍFICOS CORREGIDOS PARA BOTONES MÓVILES */
+            #addButtonMobile {
+                background-color: #667eea !important;
+                border: 2px solid #667eea !important;
+                color: white !important;
+            }
+            
+            #addButtonMobile:hover {
+                background-color: #5a6fd8 !important;
+                border-color: #5a6fd8 !important;
+                color: white !important;
+            }
+            
+            #clearButtonMobile {
+                background-color: #6c757d !important;
+                border: 2px solid #6c757d !important;
+            }
+            
+            #clearButtonMobile:hover {
+                background-color: #5a6268 !important;
+                border-color: #5a6268 !important;
+                color: white !important;
+            }
+            
+            #exitButtonMobile {
+                background-color: #dc3545 !important;
+                border: 2px solid #dc3545 !important;
+                color: white !important;
+            }
+            
+            #exitButtonMobile:hover {
+                background-color: #c82333 !important;
+                border-color: #c82333 !important;
+                color: white !important;
+            }
+            
+            /* Ocultar tabla en móviles y mostrar cards */
+            .table-responsive {
+                display: none;
+            }
+            
+            .mobile-cards-container {
+                display: block;
+            }
+            
+            .mobile-card-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-card-field {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 5px 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            .mobile-card-label {
+                margin-bottom: 0;
+                min-width: 120px;
+            }
+        }
+        
+        /* MEDIA QUERY MEJORADA PARA TABLETAS EN VERTICAL */
+        @media (max-width: 991px) {
+            .table-responsive {
+                display: none;
+            }
+            
+            .mobile-cards-container {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .mobile-cards-container {
+                display: none;
+            }
+            
+            .table-responsive {
+                display: block;
+            }
+            
+            /* Estilos para escritorio - botones en línea */
+            .button-container-desktop {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+            }
+            
+            .button-container-desktop .btn {
+                min-width: 160px;
+            }
+        }
+        
+        /* Asegurar que los botones tengan prioridad sobre estilos de Bootstrap */
+        .btn-action, .btn-custom, .help-button {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+        }
+        
+        .btn-action:hover, .btn-custom:hover, .help-button:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+        }
+        
+        /* ESTILOS PARA NOTIFICACIONES JQUERY - IDÉNTICOS AL PRIMER CÓDIGO */
+        .jquery-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .jquery-alert-content {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            background: #ff9800;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .jquery-alert-icon {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .jquery-alert-message {
+            flex: 1;
+        }
+        
+        .jquery-alert-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+        
+        .jquery-alert-close:hover {
+            opacity: 1;
+        }
+        
+        .jquery-alert-success {
+            background: #28a745 !important;
+        }
+        
+        .jquery-alert-error {
+            background: #dc3545 !important;
+        }
+        
+        .jquery-alert-warning {
+            background: #ff9800 !important;
+        }
+        
+        .jquery-alert-info {
+            background: #17a2b8 !important;
+        }
+
+        /* ESTILOS PARA CONFIRMACIÓN JQUERY - IDÉNTICOS AL PRIMER CÓDIGO */
+        .jquery-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: none;
+        }
+        
+        .jquery-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10001;
+            min-width: 400px;
+            max-width: 500px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .jquery-confirm-header {
+            background: #ff9800;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .jquery-confirm-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .jquery-confirm-body {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .jquery-confirm-footer {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .jquery-confirm-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .jquery-confirm-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .jquery-confirm-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .jquery-confirm-accept {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .jquery-confirm-accept:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .jquery-alert {
+                left: 10px;
+                right: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+            
+            .jquery-confirm {
+                min-width: 90%;
+                max-width: 90%;
+                margin: 0 5%;
+            }
+            
+            .jquery-confirm-footer {
+                flex-direction: column;
+            }
+            
+            .jquery-confirm-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <!-- Botón de ayuda -->
+            <button class="help-button" data-bs-toggle="modal" data-bs-target="#helpModal">
+                <i class="bi bi-question-lg" style="font-size: 1.2rem;"></i>
+            </button>
+            
+            <h1 class="mb-3"><i class="bi bi-journal-check"></i> Registro de Servicio</h1>
+            <div class="user-info">
+                <div id="welcomeMessage" class="fw-bold fs-5">Bienvenido hno: </div>
+                <div id="groupInfo" class="text-primary mt-2 fw-medium"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="errorMessage" class="alert alert-danger d-none"></div>
+            
+            <!-- Sección de Formulario de Registro -->
+            <div class="section">
+                <h2 class="text-center mb-4"><i class="bi bi-plus-circle"></i> Nuevo Registro</h2>
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="publisherDropdown" class="form-label fw-bold">Publicador:</label>
+                        <select id="publisherDropdown" class="form-select form-select-sm">
+                            <option value="">Cargando publicadores...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="monthDropdown" class="form-label fw-bold">Mes de servicio:</label>
+                        <select id="monthDropdown" class="form-select form-select-sm">
+                            <option value="">Seleccionar mes</option>
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label for="privilegeDropdown" class="form-label fw-bold">Privilegio:</label>
+                        <select id="privilegeDropdown" class="form-select form-select-sm">
+                            <option value="">Seleccionar privilegio</option>
+                            <option value="Publicador">Publicador</option>
+                            <option value="Precursor auxiliar">Precursor auxiliar</option>
+                            <option value="Precursor regular">Precursor regular</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-12">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="activityCheckbox">
+                                <label class="form-check-label fw-bold" for="activityCheckbox">
+                                    Registro actividad
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos para Publicador -->
+                    <div id="publisherFields" class="hidden">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="publisherStudiesCheckbox">
+                                <label class="form-check-label" for="publisherStudiesCheckbox">
+                                    Registrar estudios bíblicos
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="publisherStudiesField" class="hidden row g-3">
+                            <div class="col-md-6">
+                                <label for="publisherStudiesCount" class="form-label">Número de estudios bíblicos:</label>
+                                <input type="number" id="publisherStudiesCount" class="form-control form-select-sm" min="1" max="20" 
+                                       oninput="validateStudiesCountInRealTime(this)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos para Precursores -->
+                    <div id="pioneerFields" class="hidden">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="pioneerStudiesCheckbox">
+                                <label class="form-check-label" for="pioneerStudiesCheckbox">
+                                    Registrar estudios bíblicos
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="pioneerStudiesField" class="hidden row g-3">
+                            <div class="col-md-6">
+                                <label for="pioneerStudiesCount" class="form-label">Número de estudios bíblicos:</label>
+                                <input type="number" id="pioneerStudiesCount" class="form-control form-select-sm" min="1" max="20"
+                                       oninput="validateStudiesCountInRealTime(this)">
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="hoursField" class="form-label">Horas:</label>
+                                <input type="number" id="hoursField" class="form-control form-select-sm" min="0" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-12">
+                        <label for="observationsField" class="form-label fw-bold">Observaciones:</label>
+                        <input type="text" id="observationsField" class="form-control" placeholder="Observaciones adicionales...">
+                    </div>
+                    
+                    <div class="col-12 mt-4">
+                        <!-- CONTENEDOR DE BOTONES MEJORADO -->
+                        <div class="button-container-desktop d-none d-md-flex gap-2 justify-content-center">
+                            <button id="addButton" class="btn btn-action">
+                                <i class="bi bi-plus-circle"></i> Agregar Registro
+                            </button>
+                            <button id="clearButton" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button id="exitButton" class="btn btn-danger">
+                                <i class="bi bi-box-arrow-right"></i> Salir
+                            </button>
+                        </div>
+                        
+                        <div class="button-container-mobile d-md-none">
+                            <button id="addButtonMobile" class="btn">
+                                <i class="bi bi-plus-circle"></i> Agregar Registro
+                            </button>
+                            <button id="clearButtonMobile" class="btn">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button id="exitButtonMobile" class="btn">
+                                <i class="bi bi-box-arrow-right"></i> Salir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Registros - TODOS en una sola tabla -->
+            <div class="section">
+                <h2 class="text-center mb-4"><i class="bi bi-list-check"></i> Registros agregados:</h2>
+                <div id="recordsList">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando registros...</span>
+                        </div>
+                        <p class="mt-2">Cargando registros...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Ayuda -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="helpModalLabel">
+                        <i class="bi bi-info-circle"></i> Guía para Registrar Informes de Servicio
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="help-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Seleccionar Publicador</div>
+                            <div class="step-description">
+                                Elija el nombre del publicador del grupo al que pertenece. Solo se muestran los publicadores asignados a su grupo.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Seleccionar Mes de Servicio</div>
+                            <div class="step-description">
+                                Especifique el mes correspondiente al informe de servicio.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Definir Privilegio</div>
+                            <div class="step-description">
+                                Seleccione el privilegio del publicador:
+                                <ul class="mt-2">
+                                    <li><strong>1. Publicador</strong></li>
+                                    <li><strong>2. Precursor Auxiliar</strong></li>
+                                    <li><strong>3. Precursor Regular</strong></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">Registro de Actividad</div>
+                            <div class="step-description">
+                                Marque esta casilla si el publicador tuvo actividad en el mes. Si no se marca, se registrará como "sin actividad".
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Información Específica</div>
+                            <div class="step-description">
+                                <strong>Para Publicadores:</strong>
+                                <ul>
+                                    <li>Puede registrar estudios bíblicos (opcional)</li>
+                                </ul>
+                                <strong>Para Precursores:</strong>
+                                <ul>
+                                    <li>Debe registrar horas de servicio</li>
+                                    <li>Puede registrar estudios bíblicos (opcional)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">6</div>
+                        <div class="step-content">
+                            <div class="step-title">Observaciones</div>
+                            <div class="step-description">
+                                Campo opcional para notas adicionales sobre el informe (ejemplo: Mantenimiento en el salón de asambleas (SDA), enfermedad o circunstancias especiales).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="help-step">
+                        <div class="step-number">7</div>
+                        <div class="step-content">
+                            <div class="step-title">Lista de: "Registros agregados"</div>
+                            <div class="step-description">
+                                En este apartado se muestran solo los registros del mes anterior, ya que siempre se guarda el registro de los publicadores del mes anterior. Si desea modificar alguno de ellos, presione el botón: <i class="bi bi-pencil"></i> y modifique el registro. En caso que quiera eliminar el registro, presione el botón: <i class="bi bi-trash"></i>. Recuerde que al eliminar el registro ya no aparecera en la base de datos.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-note">
+                        <strong><i class="bi bi-lightbulb"></i> Nota importante:</strong><br>
+                        • No se permiten registros duplicados para el mismo publicador en el mismo mes.<br>
+                        • Los registros se guardan automáticamente. <br>
+                        • Solo se muestran los registros del mes anterior.<br>
+                        • Si desea modificar un registro que corresponde a otro mes pueden editarse posteriormente en la sección: Consultas, actualizaciones y modificaciones.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+                        <i class="bi bi-check-circle"></i> Entendido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar registros - CON COLOR PERSONALIZADO -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-custom">
+                    <h5 class="modal-title" id="editModalLabel"><i class="bi bi-pencil-square"></i> Editar Registro</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="editPublisherName" class="form-label fw-bold">Publicador:</label>
+                            <input type="text" id="editPublisherName" class="form-control" disabled>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="editMonth" class="form-label fw-bold">Mes de servicio:</label>
+                            <select id="editMonth" class="form-select form-select-sm">
+                                <option value="Enero">Enero</option>
+                                <option value="Febrero">Febrero</option>
+                                <option value="Marzo">Marzo</option>
+                                <option value="Abril">Abril</option>
+                                <option value="Mayo">Mayo</option>
+                                <option value="Junio">Junio</option>
+                                <option value="Julio">Julio</option>
+                                <option value="Agosto">Agosto</option>
+                                <option value="Septiembre">Septiembre</option>
+                                <option value="Octubre">Octubre</option>
+                                <option value="Noviembre">Noviembre</option>
+                                <option value="Diciembre">Diciembre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="editPrivilege" class="form-label fw-bold">Privilegio:</label>
+                            <select id="editPrivilege" class="form-select form-select-sm">
+                                <option value="Publicador">Publicador</option>
+                                <option value="Precursor auxiliar">Precursor auxiliar</option>
+                                <option value="Precursor regular">Precursor regular</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-12">
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editActivityCheckbox">
+                                    <label class="form-check-label fw-bold" for="editActivityCheckbox">
+                                        Registro actividad
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Campos de edición para Publicador -->
+                        <div id="editPublisherFields" class="hidden">
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editPublisherStudiesCheckbox">
+                                    <label class="form-check-label" for="editPublisherStudiesCheckbox">
+                                        Registrar estudios bíblicos
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div id="editPublisherStudiesField" class="hidden row g-3">
+                                <div class="col-md-6">
+                                    <label for="editPublisherStudiesCount" class="form-label">Número de estudios bíblicos:</label>
+                                    <input type="number" id="editPublisherStudiesCount" class="form-control form-select-sm" min="1" max="20"
+                                           oninput="validateStudiesCountInRealTime(this)">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Campos de edición para Precursores -->
+                        <div id="editPioneerFields" class="hidden">
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editPioneerStudiesCheckbox">
+                                    <label class="form-check-label" for="editPioneerStudiesCheckbox">
+                                        Registrar estudios bíblicos
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div id="editPioneerStudiesField" class="hidden row g-3">
+                                <div class="col-md-6">
+                                    <label for="editPioneerStudiesCount" class="form-label">Número de estudios bíblicos:</label>
+                                    <input type="number" id="editPioneerStudiesCount" class="form-control form-select-sm" min="1" max="20"
+                                           oninput="validateStudiesCountInRealTime(this)">
+                                </div>
+                            </div>
+                            
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="editHoursField" class="form-label">Horas:</label>
+                                    <input type="number" id="editHoursField" class="form-control form-select-sm" min="0" step="0.5">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="editObservationsField" class="form-label fw-bold">Observaciones:</label>
+                            <input type="text" id="editObservationsField" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveEditButton" class="btn btn-custom"><i class="bi bi-check-circle"></i> Aceptar</button>
+                    <button id="cancelEditButton" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Variables globales
+        let currentUser = null;
+        let currentEditId = null;
+        const meses = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+        const fechaActual = new Date();
+        const mesActual = meses[fechaActual.getMonth()];
+        const mesAnterior = meses[fechaActual.getMonth() === 0 ? 11 : fechaActual.getMonth() - 1];
+
+        // Elementos del DOM
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const groupInfo = document.getElementById('groupInfo');
+        const errorMessage = document.getElementById('errorMessage');
+        const editModalElement = new bootstrap.Modal(document.getElementById('editModal'));
+
+        // FUNCIONES DE VALIDACIÓN PARA ESTUDIOS BÍBLICOS
+        function validateStudiesCount(input) {
+            const value = input.value.trim();
+            
+            // Verificar si está vacío
+            if (value === '') {
+                showWarning('Por favor, ingrese un número de estudios bíblicos');
+                input.focus();
+                return false;
+            }
+            
+            // Verificar que sea un número entero
+            if (!/^\d+$/.test(value)) {
+                showWarning('Solo se permiten números enteros para estudios bíblicos');
+                input.value = '';
+                input.focus();
+                return false;
+            }
+            
+            // Convertir a número y validar que sea mayor que 0
+            const numValue = parseInt(value);
+            if (isNaN(numValue) || numValue <= 0) {
+                showWarning('El número de estudios bíblicos debe ser mayor que 0');
+                input.value = '';
+                input.focus();
+                return false;
+            }
+            
+            // Validar que no exceda el máximo (20)
+            if (numValue > 20) {
+                showWarning('El número de estudios bíblicos no puede ser mayor a 20');
+                input.value = '20';
+                input.focus();
+                return false;
+            }
+            
+            return true;
+        }
+
+        function validateStudiesCountInRealTime(input) {
+            const value = input.value;
+            
+            // Permitir solo números
+            if (!/^\d*$/.test(value)) {
+                input.value = value.replace(/[^\d]/g, '');
+            }
+            
+            // Limitar a 2 dígitos (máximo 20)
+            if (value.length > 2) {
+                input.value = value.slice(0, 2);
+            }
+            
+            // Si el valor es mayor a 20, establecer 20
+            if (parseInt(value) > 20) {
+                input.value = '20';
+            }
+            
+            // Si el valor es 0, limpiar el campo
+            if (value === '0') {
+                input.value = '';
+            }
+        }
+
+        // FUNCIONES DE NOTIFICACIÓN JQUERY - IDÉNTICAS AL PRIMER CÓDIGO
+        function showNotification(message, type = 'warning', duration = 5000) {
+            $('.jquery-alert').remove();
+            
+            const iconClass = getIconForType(type);
+            const alertClass = `jquery-alert-${type}`;
+            
+            const notification = $(`
+                <div class="jquery-alert">
+                    <div class="jquery-alert-content ${alertClass}">
+                        <i class="jquery-alert-icon ${iconClass}"></i>
+                        <span class="jquery-alert-message">${message}</span>
+                        <button class="jquery-alert-close">&times;</button>
+                    </div>
+                </div>
+            `);
+            
+            $('body').append(notification);
+            
+            notification.hide().fadeIn(400);
+            
+            notification.find('.jquery-alert-close').click(function() {
+                closeNotification(notification);
+            });
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    closeNotification(notification);
+                }, duration);
+            }
+            
+            return notification;
+        }
+        
+        function getIconForType(type) {
+            switch(type) {
+                case 'success': return 'bi bi-check-circle-fill';
+                case 'error': return 'bi bi-exclamation-triangle-fill';
+                case 'warning': return 'bi bi-exclamation-triangle-fill';
+                case 'info': return 'bi bi-info-circle-fill';
+                default: return 'bi bi-info-circle-fill';
+            }
+        }
+        
+        function closeNotification(notification) {
+            notification.fadeOut(400, function() {
+                $(this).remove();
+            });
+        }
+        
+        // FUNCIONES DE CONFIRMACIÓN JQUERY - IDÉNTICAS AL PRIMER CÓDIGO
+        function showConfirm(message, onAccept, onCancel = null) {
+            // Crear overlay
+            const overlay = $('<div class="jquery-confirm-overlay"></div>');
+            
+            // Crear diálogo de confirmación
+            const confirmDialog = $(`
+                <div class="jquery-confirm">
+                    <div class="jquery-confirm-header">
+                        <h4 class="jquery-confirm-title">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Confirmar acción
+                        </h4>
+                    </div>
+                    <div class="jquery-confirm-body">
+                        ${message}
+                    </div>
+                    <div class="jquery-confirm-footer">
+                        <button class="jquery-confirm-btn jquery-confirm-cancel">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button class="jquery-confirm-btn jquery-confirm-accept">
+                            <i class="bi bi-check-circle"></i> Aceptar
+                        </button>
+                    </div>
+                </div>
+            `);
+            
+            // Agregar al body
+            $('body').append(overlay).append(confirmDialog);
+            
+            // Mostrar con animación
+            overlay.fadeIn(300);
+            confirmDialog.hide().fadeIn(400);
+            
+            // Event listeners para los botones
+            confirmDialog.find('.jquery-confirm-cancel').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            confirmDialog.find('.jquery-confirm-accept').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onAccept) onAccept();
+            });
+            
+            // Cerrar al hacer click en el overlay
+            overlay.click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            // Cerrar con tecla Escape
+            $(document).on('keydown.confirm', function(e) {
+                if (e.key === 'Escape') {
+                    closeConfirm(overlay, confirmDialog);
+                    if (onCancel) onCancel();
+                }
+            });
+        }
+        
+        function closeConfirm(overlay, confirmDialog) {
+            confirmDialog.fadeOut(300, function() {
+                $(this).remove();
+            });
+            overlay.fadeOut(300, function() {
+                $(this).remove();
+            });
+            $(document).off('keydown.confirm');
+        }
+        
+        // Reemplazar funciones de alerta existentes
+        function showError(message) {
+            showNotification(message, 'error', 5000);
+        }
+        
+        function showSuccess(message) {
+            showNotification(message, 'success', 3000);
+        }
+        
+        function showWarning(message) {
+            showNotification(message, 'warning', 4000);
+        }
+        
+        function showInfo(message) {
+            showNotification(message, 'info', 4000);
+        }
+
+        // Función para inicializar los tooltips
+        function inicializarTooltips() {
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+
+        // Función para cerrar el modal de edición
+        function closeEditModal() {
+            editModalElement.hide();
+            currentEditId = null;
+        }
+
+        // Función para eliminar acentos y caracteres especiales
+        function eliminarAcentos(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Mostrar información del usuario
+            const fullName = `${currentUser.name} ${currentUser.lastname}`;
+            const assignedGroup = currentUser.assigned_group || currentUser.group || 'No asignado';
+            
+            welcomeMessage.textContent += fullName;
+            groupInfo.textContent = `Usted está como Auxiliar del grupo: ${assignedGroup}`;
+
+            // Configurar event listeners para botones móviles
+            configurarBotonesMoviles();
+
+            // Inicializar la página
+            inicializarPagina(assignedGroup);
+        });
+
+        // Función para configurar botones móviles
+        function configurarBotonesMoviles() {
+            // Botón Agregar Registro (móvil)
+            document.getElementById('addButtonMobile').addEventListener('click', function() {
+                agregarRegistro();
+            });
+
+            // Botón Cancelar (móvil)
+            document.getElementById('clearButtonMobile').addEventListener('click', function() {
+                limpiarFormulario();
+            });
+
+            // Botón Salir (móvil)
+            document.getElementById('exitButtonMobile').addEventListener('click', function() {
+                showConfirm(
+                    '¿Está seguro de que desea salir?',
+                    function() {
+                        window.location.href = 'overseas_and_assistants_landingPage.html';
+                    },
+                    function() {
+                        showInfo('Acción cancelada');
+                    }
+                );
+            });
+        }
+
+        async function inicializarPagina(grupo) {
+            try {
+                // Cargar publicadores del grupo
+                await cargarPublicadores(grupo);
+                
+                // Cargar registros existentes (mes actual y anterior juntos)
+                await cargarRegistrosDelGrupo(grupo);
+                
+                // Configurar event listeners
+                configurarEventListeners();
+                
+            } catch (error) {
+                console.error('Error inicializando página:', error);
+                showError('Error al inicializar la página: ' + error.message);
+            }
+        }
+
+        async function cargarPublicadores(grupo) {
+            try {
+                const grupoNumero = parseInt(grupo);
+                const dropdown = document.getElementById('publisherDropdown');
+                
+                dropdown.innerHTML = '<option value="">Cargando publicadores...</option>';
+                
+                const querySnapshot = await db.collection('publishers')
+                    .where('group', '==', grupoNumero)
+                    .get();
+                
+                if (querySnapshot.empty) {
+                    dropdown.innerHTML = '<option value="">No hay publicadores en este grupo</option>';
+                    return;
+                }
+                
+                const publicadores = [];
+                querySnapshot.forEach(doc => {
+                    const data = doc.data();
+                    publicadores.push({
+                        id: doc.id,
+                        name: data.name,
+                        lastname: data.lastname,
+                        fullName: `${data.name} ${data.lastname}`
+                    });
+                });
+                
+                // Ordenar alfabéticamente
+                publicadores.sort((a, b) => a.lastname.localeCompare(b.lastname));
+                
+                // Llenar dropdown
+                dropdown.innerHTML = '<option value="">Seleccionar publicador</option>';
+                publicadores.forEach(pub => {
+                    const option = document.createElement('option');
+                    option.value = pub.id;
+                    option.textContent = pub.fullName;
+                    dropdown.appendChild(option);
+                });
+                
+            } catch (error) {
+                console.error('Error cargando publicadores:', error);
+                document.getElementById('publisherDropdown').innerHTML = '<option value="">Error al cargar publicadores</option>';
+            }
+        }
+
+        async function cargarRegistrosDelGrupo(grupo) {
+            try {
+                const grupoNumero = parseInt(grupo);
+                const recordsList = document.getElementById('recordsList');
+                
+                recordsList.innerHTML = `
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando registros...</span>
+                        </div>
+                        <p class="mt-2">Cargando registros...</p>
+                    </div>
+                `;
+                
+                // Consultar SOLO registros del mes anterior para el grupo del auxiliar
+                const registrosQuery = await db.collection('service_register')
+                    .where('group', '==', grupoNumero)
+                    .where('month', '==', mesAnterior) // Solo el mes anterior
+                    .orderBy('timestamp', 'desc')
+                    .get();
+
+                if (registrosQuery.empty) {
+                    recordsList.innerHTML = '<div class="alert alert-info text-center">No hay registros para el mes anterior.</div>';
+                    return;
+                }
+
+                const registros = [];
+                registrosQuery.forEach(doc => {
+                    const data = doc.data();
+                    registros.push({
+                        id: doc.id,
+                        ...data
+                    });
+                });
+
+                // Mostrar los registros en tabla
+                mostrarRegistrosEnTabla(registros);
+
+            } catch (error) {
+                console.error('Error cargando registros:', error);
+                showError('Error al cargar los registros: ' + error.message);
+                recordsList.innerHTML = '<div class="alert alert-danger text-center">Error al cargar los registros.</div>';
+            }
+        }
+
+        function mostrarRegistrosEnTabla(registros) {
+            const recordsList = document.getElementById('recordsList');
+            
+            if (registros.length === 0) {
+                recordsList.innerHTML = '<div class="alert alert-info text-center">No se encontraron registros.</div>';
+                return;
+            }
+            
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Mes</th>
+                                <th>Privilegio</th>
+                                <th>Reg. Actividad</th>
+                                <th>Horas</th>
+                                <th>Estudios</th>
+                                <th>Observaciones</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            registros.forEach(registro => {
+                // Mostrar "Sí" o "No" para hasActivity
+                const regActividad = registro.hasActivity ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                html += `
+                    <tr>
+                        <td>${registro.publisherName || 'Nombre no disponible'}</td>
+                        <td>${registro.month || 'No especificado'}</td>
+                        <td>${registro.privilege || 'No especificado'}</td>
+                        <td>${regActividad}</td>
+                        <td>${registro.hours || '0'}</td>
+                        <td>${registro.studiesCount || registro.studies || '0'}</td>
+                        <td>${registro.observations || ''}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button onclick="abrirModalEdicion('${registro.id}')" 
+                                        class="btn btn-warning" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="Editar registro">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button onclick="eliminarRegistro('${registro.id}')" 
+                                        class="btn btn-danger" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="Eliminar registro">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <!-- CONTENEDOR PARA MÓVILES -->
+                <div class="mobile-cards-container">
+            `;
+            
+            // Agregar cards para móviles
+            registros.forEach(registro => {
+                // Mostrar "Sí" o "No" para hasActivity
+                const regActividad = registro.hasActivity ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                html += `
+                    <div class="mobile-card">
+                        <div class="mobile-card-header">
+                            <h3 class="mobile-card-title">${registro.publisherName || 'Nombre no disponible'}</h3>
+                        </div>
+                        <div class="mobile-card-body">
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Mes:</span>
+                                <span class="mobile-card-value">${registro.month || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Privilegio:</span>
+                                <span class="mobile-card-value">${registro.privilege || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Actividad:</span>
+                                <span class="mobile-card-value">${regActividad}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Horas:</span>
+                                <span class="mobile-card-value">${registro.hours || '0'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Estudios:</span>
+                                <span class="mobile-card-value">${registro.studiesCount || registro.studies || '0'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Observaciones:</span>
+                                <span class="mobile-card-value">${registro.observations || 'Ninguna'}</span>
+                            </div>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <button onclick="abrirModalEdicion('${registro.id}')" 
+                                    class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button onclick="eliminarRegistro('${registro.id}')" 
+                                    class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                </div>
+                <div class="mt-3 text-center text-muted">
+                    <small>Mostrando ${registros.length} registro(s) del mes de ${mesAnterior}</small>
+                </div>
+            `;
+            
+            recordsList.innerHTML = html;
+            
+            // Inicializar los tooltips después de crear la tabla
+            inicializarTooltips();
+        }
+
+        async function agregarRegistro() {
+            try {
+                const publisherId = document.getElementById('publisherDropdown').value;
+                const publisherName = document.getElementById('publisherDropdown').options[document.getElementById('publisherDropdown').selectedIndex].text;
+                const month = document.getElementById('monthDropdown').value;
+                const privilege = document.getElementById('privilegeDropdown').value;
+                const activity = document.getElementById('activityCheckbox').checked;
+                const observations = document.getElementById('observationsField').value;
+                const grupo = currentUser.assigned_group || currentUser.group;
+
+                // Validación CORREGIDA: Si el checkbox está marcado, validar campos obligatorios
+                if (activity) {
+                    if (!publisherId || !month || !privilege) {
+                        showWarning('Seleccione el nombre del publicador, mes de servicio y privilegio');
+                        return;
+                    }
+                } else {
+                    // Si el checkbox NO está marcado, solo validar campos básicos
+                    if (!publisherId || !month || !privilege) {
+                        showWarning('Por favor, complete todos los campos obligatorios.');
+                        return;
+                    }
+                }
+
+                // Obtener información del publicador para crear el pub_id
+                const publisherDoc = await db.collection('publishers').doc(publisherId).get();
+                if (!publisherDoc.exists) {
+                    showError('Error: Publicador no encontrado.');
+                    return;
+                }
+
+                const publisherData = publisherDoc.data();
+                
+                // Crear pub_id: name+lastname+@+_group (minúsculas, sin espacios y sin acentos)
+                const pub_id = eliminarAcentos(`${publisherData.name}${publisherData.lastname}@_${publisherData.group}`)
+                    .replace(/\s+/g, ''); // Eliminar espacios
+
+                // VERIFICAR SI YA EXISTE UN REGISTRO PARA ESTE PUBLICADOR EN EL MISMO MES
+                const existingRecordQuery = await db.collection('service_register')
+                    .where('publisherId', '==', publisherId)
+                    .where('month', '==', month)
+                    .where('group', '==', parseInt(grupo))
+                    .get();
+
+                if (!existingRecordQuery.empty) {
+                    showWarning('Registro ya almacenado, favor de revisar los datos. Ya existe un registro para este publicador en el mes de ' + month + '.');
+                    return;
+                }
+
+                let recordData = {
+                    publisherId: publisherId,
+                    publisherName: publisherName,
+                    month: month,
+                    privilege: privilege,
+                    hasActivity: activity,
+                    observations: observations,
+                    group: parseInt(grupo),
+                    pub_id: pub_id,
+                    createdBy: currentUser.userId,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }
+
+                // Campos específicos por privilegio (solo si activity es true)
+                if (activity) {
+                    if (privilege === 'Publicador') {
+                        const hasStudies = document.getElementById('publisherStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PUBLICADOR
+                            const studiesInput = document.getElementById('publisherStudiesCount');
+                            if (!validateStudiesCount(studiesInput)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(studiesInput.value) || 0;
+                        }
+                    } else {
+                        const hasStudies = document.getElementById('pioneerStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        if (hasStudies) {
+                            // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PRECURSOR
+                            const studiesInput = document.getElementById('pioneerStudiesCount');
+                            if (!validateStudiesCount(studiesInput)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(studiesInput.value) || 0;
+                        }
+                        
+                        const hours = parseFloat(document.getElementById('hoursField').value) || 0;
+                        if (hours < 0) {
+                            showWarning('Las horas no pueden ser negativas.');
+                            return;
+                        }
+                        recordData.hours = hours;
+                    }
+                } else {
+                    // Si no hay actividad, establecer valores por defecto
+                    recordData.hasStudies = false;
+                    recordData.studiesCount = 0;
+                    recordData.hours = 0;
+                }
+
+                // Guardar en Firestore
+                await db.collection('service_register').add(recordData);
+                
+                showSuccess('Registro agregado correctamente.');
+                limpiarFormulario();
+                await cargarRegistrosDelGrupo(grupo);
+                
+            } catch (error) {
+                console.error('Error agregando registro:', error);
+                showError('Error al agregar el registro: ' + error.message);
+            }
+        }
+
+        async function abrirModalEdicion(registroId) {
+            try {
+                currentEditId = registroId;
+                const doc = await db.collection('service_register').doc(registroId).get();
+                
+                if (!doc.exists) {
+                    showError('El registro no existe.');
+                    return;
+                }
+                
+                const registro = doc.data();
+                
+                // Llenar formulario de edición
+                document.getElementById('editPublisherName').value = registro.publisherName || '';
+                document.getElementById('editMonth').value = registro.month || '';
+                document.getElementById('editPrivilege').value = registro.privilege || '';
+                document.getElementById('editActivityCheckbox').checked = registro.hasActivity || false;
+                document.getElementById('editObservationsField').value = registro.observations || '';
+                
+                if (registro.privilege === 'Publicador') {
+                    document.getElementById('editPublisherStudiesCheckbox').checked = registro.hasStudies || false;
+                    document.getElementById('editPublisherStudiesCount').value = registro.studiesCount || '';
+                } else {
+                    document.getElementById('editPioneerStudiesCheckbox').checked = registro.hasStudies || false;
+                    document.getElementById('editPioneerStudiesCount').value = registro.studiesCount || '';
+                    document.getElementById('editHoursField').value = registro.hours || '';
+                }
+                
+                toggleCamposEdicion();
+                editModalElement.show();
+                
+            } catch (error) {
+                console.error('Error abriendo modal de edición:', error);
+                showError('Error al cargar el registro: ' + error.message);
+            }
+        }
+
+        async function guardarEdicion() {
+            try {
+                if (!currentEditId) return;
+                
+                const month = document.getElementById('editMonth').value;
+                const privilege = document.getElementById('editPrivilege').value;
+                const activity = document.getElementById('editActivityCheckbox').checked;
+                const observations = document.getElementById('editObservationsField').value;
+                const grupo = currentUser.assigned_group || currentUser.group; // DECLARAR UNA SOLA VEZ
+
+                // Validación similar para edición
+                if (activity) {
+                    if (!month || !privilege) {
+                        showWarning('Seleccione el mes de servicio y privilegio');
+                        return;
+                    }
+                } else {
+                    if (!month || !privilege) {
+                        showWarning('Por favor, complete todos los campos obligatorios.');
+                        return;
+                    }
+                }
+
+                // Obtener el registro actual para conocer el publisherId
+                const currentDoc = await db.collection('service_register').doc(currentEditId).get();
+                const currentData = currentDoc.data();
+
+                // VERIFICAR SI YA EXISTE OTRO REGISTRO PARA ESTE PUBLICADOR EN EL MISMO MES (excluyendo el actual)
+                const existingRecordQuery = await db.collection('service_register')
+                    .where('publisherId', '==', currentData.publisherId)
+                    .where('month', '==', month)
+                    .where('group', '==', parseInt(grupo))
+                    .get();
+
+                // Verificar si existe algún registro que no sea el actual
+                let duplicateExists = false;
+                existingRecordQuery.forEach(doc => {
+                    if (doc.id !== currentEditId) {
+                        duplicateExists = true;
+                    }
+                });
+
+                if (duplicateExists) {
+                    showWarning('Registro ya almacenado, favor de revisar los datos. Ya existe un registro para este publicador en el mes de ' + month + '.');
+                    return;
+                }
+
+                let recordData = {
+                    month: month,
+                    privilege: privilege,
+                    hasActivity: activity,
+                    observations: observations,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                // Si el mes cambió, mantener el pub_id actualizado
+                if (month !== currentData.month) {
+                    // Recalcular pub_id basado en la información del publicador
+                    const publisherDoc = await db.collection('publishers').doc(currentData.publisherId).get();
+                    if (publisherDoc.exists) {
+                        const publisherData = publisherDoc.data();
+                        const pub_id = eliminarAcentos(`${publisherData.name}${publisherData.lastname}@_${publisherData.group}`)
+                            .replace(/\s+/g, '');
+                        recordData.pub_id = pub_id;
+                    }
+                }
+
+                if (activity) {
+                    if (privilege === 'Publicador') {
+                        const hasStudies = document.getElementById('editPublisherStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PUBLICADOR
+                        if (hasStudies) {
+                            const studiesInput = document.getElementById('editPublisherStudiesCount');
+                            if (!validateStudiesCount(studiesInput)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(studiesInput.value) || 0;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        recordData.hours = 0;
+                    } else {
+                        const hasStudies = document.getElementById('editPioneerStudiesCheckbox').checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PRECURSOR
+                        if (hasStudies) {
+                            const studiesInput = document.getElementById('editPioneerStudiesCount');
+                            if (!validateStudiesCount(studiesInput)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(studiesInput.value) || 0;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        recordData.hours = parseFloat(document.getElementById('editHoursField').value) || 0;
+                    }
+                } else {
+                    recordData.hasStudies = false;
+                    recordData.studiesCount = 0;
+                    recordData.hours = 0;
+                }
+
+                await db.collection('service_register').doc(currentEditId).update(recordData);
+                
+                showSuccess('Registro actualizado correctamente.');
+                closeEditModal();
+
+                // REFRESCAR LA LISTA DESPUÉS DE EDITAR - usar la variable grupo ya declarada
+                await cargarRegistrosDelGrupo(grupo);
+                
+            } catch (error) {
+                console.error('Error guardando edición:', error);
+                showError('Error al actualizar el registro: ' + error.message);
+            }
+        }
+
+        async function eliminarRegistro(registroId) {
+            showConfirm(
+                '¿Está seguro de que desea eliminar este registro? Esta acción no se puede deshacer.',
+                function() {
+                    // Función de aceptar
+                    deleteRecord(registroId);
+                },
+                function() {
+                    // Función de cancelar
+                    showInfo('Eliminación cancelada');
+                }
+            );
+        }
+
+        // FUNCIÓN ORIGINAL DE ELIMINAR (sin cambios)
+        async function deleteRecord(recordId) {
+            try {
+                await db.collection('service_register').doc(recordId).delete();
+                showSuccess('Registro eliminado correctamente.');
+                
+                await cargarRegistrosDelGrupo(currentUser.assigned_group || currentUser.group);
+            } catch (error) {
+                console.error('Error al eliminar registro:', error);
+                showError('Error al eliminar el registro: ' + error.message);
+            }
+        }
+
+        function toggleCamposPrivilegio() {
+            const privilege = document.getElementById('privilegeDropdown').value;
+            const activity = document.getElementById('activityCheckbox').checked;
+            
+            document.getElementById('publisherFields').classList.add('hidden');
+            document.getElementById('pioneerFields').classList.add('hidden');
+            
+            if (!activity) return;
+            
+            if (privilege === 'Publicador') {
+                document.getElementById('publisherFields').classList.remove('hidden');
+                // SOLUCIÓN: Verificar si el checkbox de estudios está marcado y mostrar el campo
+                const studiesCheckbox = document.getElementById('publisherStudiesCheckbox');
+                document.getElementById('publisherStudiesField').classList.toggle('hidden', !studiesCheckbox.checked);
+            } else {
+                document.getElementById('pioneerFields').classList.remove('hidden');
+                // SOLUCIÓN: Verificar si el checkbox de estudios está marcado y mostrar el campo
+                const studiesCheckbox = document.getElementById('pioneerStudiesCheckbox');
+                document.getElementById('pioneerStudiesField').classList.toggle('hidden', !studiesCheckbox.checked);
+            }
+        }
+
+        function toggleCamposEdicion() {
+            const privilege = document.getElementById('editPrivilege').value;
+            const activity = document.getElementById('editActivityCheckbox').checked;
+            
+            document.getElementById('editPublisherFields').classList.add('hidden');
+            document.getElementById('editPioneerFields').classList.add('hidden');
+            
+            if (!activity) return;
+            
+            if (privilege === 'Publicador') {
+                document.getElementById('editPublisherFields').classList.remove('hidden');
+                // SOLUCIÓN: Verificar si el checkbox de estudios está marcado y mostrar el campo
+                const studiesCheckbox = document.getElementById('editPublisherStudiesCheckbox');
+                document.getElementById('editPublisherStudiesField').classList.toggle('hidden', !studiesCheckbox.checked);
+            } else {
+                document.getElementById('editPioneerFields').classList.remove('hidden');
+                // SOLUCIÓN: Verificar si el checkbox de estudios está marcado y mostrar el campo
+                const studiesCheckbox = document.getElementById('editPioneerStudiesCheckbox');
+                document.getElementById('editPioneerStudiesField').classList.toggle('hidden', !studiesCheckbox.checked);
+            }
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('publisherDropdown').value = '';
+            document.getElementById('monthDropdown').value = '';
+            document.getElementById('privilegeDropdown').value = '';
+            document.getElementById('activityCheckbox').checked = false;
+            document.getElementById('publisherStudiesCheckbox').checked = false;
+            document.getElementById('pioneerStudiesCheckbox').checked = false;
+            document.getElementById('publisherStudiesCount').value = '';
+            document.getElementById('pioneerStudiesCount').value = '';
+            document.getElementById('hoursField').value = '';
+            document.getElementById('observationsField').value = '';
+            
+            toggleCamposPrivilegio();
+        }
+
+        function mostrarError(mensaje) {
+            errorMessage.textContent = mensaje;
+            errorMessage.classList.remove('d-none');
+        }
+
+        function configurarEventListeners() {
+            // Eventos del formulario principal
+            document.getElementById('privilegeDropdown').addEventListener('change', toggleCamposPrivilegio);
+            document.getElementById('activityCheckbox').addEventListener('change', toggleCamposPrivilegio);
+            document.getElementById('publisherStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('publisherStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            document.getElementById('pioneerStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('pioneerStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            
+            // Eventos del modal de edición
+            document.getElementById('editPrivilege').addEventListener('change', toggleCamposEdicion);
+            document.getElementById('editActivityCheckbox').addEventListener('change', toggleCamposEdicion);
+            document.getElementById('editPublisherStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('editPublisherStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            document.getElementById('editPioneerStudiesCheckbox').addEventListener('change', function() {
+                document.getElementById('editPioneerStudiesField').classList.toggle('hidden', !this.checked);
+            });
+            
+            // Botones principales (escritorio)
+            document.getElementById('addButton').addEventListener('click', agregarRegistro);
+            document.getElementById('clearButton').addEventListener('click', limpiarFormulario);
+            document.getElementById('exitButton').addEventListener('click', function() {
+                showConfirm(
+                    '¿Está seguro de que desea salir?',
+                    function() {
+                        window.location.href = 'overseas_and_assistants_landingPage.html';
+                    },
+                    function() {
+                        showInfo('Acción cancelada');
+                    }
+                );
+            });
+            
+            // Botones del modal
+            document.getElementById('saveEditButton').addEventListener('click', guardarEdicion);
+            document.getElementById('cancelEditButton').addEventListener('click', closeEditModal);
+            
+            // Inicializar tooltips existentes al cargar la página
+            inicializarTooltips();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Superintendentes y auxiliares</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        body {
+            background: #667eea;
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: #f8f9fa;
+            color: rgb(7, 7, 7);    
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .help-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: #667eea !important;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .help-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background-color: #5a6fd8 !important;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .checkbox-group {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #e0f0ff;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        /* Estilos para dropdowns más pequeños y alineados a la izquierda */
+        .form-select-sm {
+            max-width: 300px;
+            margin-right: auto;
+        }
+        
+        /* Estilos para tablas responsivas */
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table th {
+            background-color: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .table th, .table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        /* Botones principales - ESTILOS UNIFICADOS */
+        .btn-action {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+            color: white !important;
+            padding: 12px 24px;
+            font-weight: 600;
+            min-width: 160px;
+        }
+        
+        .btn-action:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            color: white !important;
+        }
+        
+        /* Botón personalizado con el color #667eea */
+        .btn-custom {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+            color: white;
+        }
+        
+        .btn-custom:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+            color: white;
+        }
+        
+        .badge-activo {
+            background-color: #28a745;
+        }
+        
+        .badge-inactivo {
+            background-color: #dc3545;
+        }
+        
+        /* Estilos para el modal de ayuda */
+        .help-step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .step-number {
+            background-color: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .step-content {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .step-description {
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .help-note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        /* Encabezado del modal de edición con color personalizado */
+        .modal-header-custom {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        /* ESTILOS MEJORADOS PARA LA TABLA EN MÓVILES */
+        .mobile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .mobile-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .mobile-card-title {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        
+        .mobile-card-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .mobile-card-field {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .mobile-card-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.85rem;
+            margin-bottom: 3px;
+        }
+        
+        .mobile-card-value {
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        .mobile-card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* MEDIA QUERIES CORREGIDAS */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .content {
+                padding: 15px;
+            }
+            
+            .form-select-sm {
+                max-width: 100%;
+            }
+            
+            .help-button {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+            }
+            
+            .help-step {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .step-number {
+                margin-right: 0;
+                margin-bottom: 10px;
+                align-self: center;
+            }
+            
+            /* BOTONES UNIFICADOS EN MÓVILES - SOLUCIÓN CORREGIDA */
+            .button-container-mobile {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+                width: 100%;
+            }
+            
+            .button-container-mobile .btn {
+                width: 100% !important;
+                padding: 14px 20px !important;
+                font-size: 1rem !important;
+                font-weight: 600 !important;
+                height: 52px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                border: none !important;
+                color: white !important;
+                background-color: #667eea !important;
+                border-color: #667eea !important;
+            }
+            
+            /* ESTILOS ESPECÍFICOS CORREGIDOS PARA BOTONES MÓVILES */
+            #addButtonMobile {
+                background-color: #667eea !important;
+                border: 2px solid #667eea !important;
+                color: white !important;
+            }
+            
+            #addButtonMobile:hover {
+                background-color: #5a6fd8 !important;
+                border-color: #5a6fd8 !important;
+                color: white !important;
+            }
+            
+            #clearButtonMobile {
+                background-color: #6c757d !important;
+                border: 2px solid #6c757d !important;
+            }
+            
+            #clearButtonMobile:hover {
+                background-color: #5a6268 !important;
+                border-color: #5a6268 !important;
+                color: white !important;
+            }
+            
+            #exitButtonMobile {
+                background-color: #dc3545 !important;
+                border: 2px solid #dc3545 !important;
+                color: white !important;
+            }
+            
+            #exitButtonMobile:hover {
+                background-color: #c82333 !important;
+                border-color: #c82333 !important;
+                color: white !important;
+            }
+            
+            /* Ocultar tabla en móviles y mostrar cards */
+            .table-responsive {
+                display: none;
+            }
+            
+            .mobile-cards-container {
+                display: block;
+            }
+            
+            .mobile-card-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .mobile-card-field {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 5px 0;
+                border-bottom: 1px solid #f0f0f0;
+            }
+            
+            .mobile-card-label {
+                margin-bottom: 0;
+                min-width: 120px;
+            }
+        }
+        
+        /* MEDIA QUERY MEJORADA PARA TABLETAS EN VERTICAL */
+        @media (max-width: 991px) {
+            .table-responsive {
+                display: none;
+            }
+            
+            .mobile-cards-container {
+                display: block;
+            }
+        }
+        
+        @media (min-width: 992px) {
+            .mobile-cards-container {
+                display: none;
+            }
+            
+            .table-responsive {
+                display: block;
+            }
+            
+            /* Estilos para escritorio - botones en línea */
+            .button-container-desktop {
+                display: flex;
+                gap: 10px;
+                justify-content: center;
+            }
+            
+            .button-container-desktop .btn {
+                min-width: 160px;
+            }
+        }
+        
+        /* Asegurar que los botones tengan prioridad sobre estilos de Bootstrap */
+        .btn-action, .btn-custom, .help-button {
+            background-color: #667eea !important;
+            border-color: #667eea !important;
+        }
+        
+        .btn-action:hover, .btn-custom:hover, .help-button:hover {
+            background-color: #5a6fd8 !important;
+            border-color: #5a6fd8 !important;
+        }
+        
+        /* ESTILOS PARA NOTIFICACIONES JQUERY - IDÉNTICOS AL PRIMER CÓDIGO */
+        .jquery-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .jquery-alert-content {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            background: #ff9800;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .jquery-alert-icon {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .jquery-alert-message {
+            flex: 1;
+        }
+        
+        .jquery-alert-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+        
+        .jquery-alert-close:hover {
+            opacity: 1;
+        }
+        
+        .jquery-alert-success {
+            background: #28a745 !important;
+        }
+        
+        .jquery-alert-error {
+            background: #dc3545 !important;
+        }
+        
+        .jquery-alert-warning {
+            background: #ff9800 !important;
+        }
+        
+        .jquery-alert-info {
+            background: #17a2b8 !important;
+        }
+
+        /* ESTILOS PARA CONFIRMACIÓN JQUERY - IDÉNTICOS AL PRIMER CÓDIGO */
+        .jquery-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: none;
+        }
+        
+        .jquery-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10001;
+            min-width: 400px;
+            max-width: 500px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .jquery-confirm-header {
+            background: #ff9800;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .jquery-confirm-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .jquery-confirm-body {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .jquery-confirm-footer {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .jquery-confirm-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .jquery-confirm-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .jquery-confirm-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .jquery-confirm-accept {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .jquery-confirm-accept:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 768px) {
+            .jquery-alert {
+                left: 10px;
+                right: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+            
+            .jquery-confirm {
+                min-width: 90%;
+                max-width: 90%;
+                margin: 0 5%;
+            }
+            
+            .jquery-confirm-footer {
+                flex-direction: column;
+            }
+            
+            .jquery-confirm-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <!-- Botón de ayuda -->
+            <button class="help-button" data-bs-toggle="modal" data-bs-target="#helpModal">
+                <i class="bi bi-question-lg" style="font-size: 1.2rem;"></i>
+            </button>
+            
+            <h1 class="mb-3"><i class="bi bi-person-gear"></i> Registro de superintendentes y auxiliares</h1>
+            <div class="user-info">
+                <div id="welcomeMessage" class="fw-bold fs-5">Congregación Álamos</div>
+                <div id="groupInfo" class="text-primary mt-2 fw-medium"></div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div id="errorMessage" class="alert alert-danger d-none"></div>
+            
+            <!-- Sección de Formulario de Registro -->
+            <div class="section">
+                <h2 class="text-center mb-4"><i class="bi bi-person-plus"></i> Nuevo registro</h2>
+                
+                <div class="row g-3">
+                    <!-- Campo Auxiliar (Checkbox) -->
+                    <div class="col-12">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="assistant" name="assistant">
+                                <label class="form-check-label fw-bold" for="assistant">
+                                    Auxiliar
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Privilegio (Dropdown) -->
+                    <div class="col-md-6">
+                        <label for="privilege" class="form-label fw-bold">Privilegio:</label>
+                        <select id="privilege" name="privilege" class="form-select form-select-sm">
+                            <option value="">Seleccione una opción</option>
+                            <option value="elder">Anciano</option>
+                            <option value="ministerial_servant">Siervo ministerial</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Campo Administrador principal (Checkbox) -->
+                    <div class="col-12">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="masterAdmin" name="masterAdmin">
+                                <label class="form-check-label fw-bold" for="masterAdmin">
+                                    Administrador principal
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Nombre (Textbox) -->
+                    <div class="col-md-6">
+                        <label for="name" class="form-label fw-bold">Nombre:</label>
+                        <input type="text" id="name" name="name" class="form-control" placeholder="Ingrese el nombre" required>
+                    </div>
+                    
+                    <!-- Campo Apellido (Textbox) -->
+                    <div class="col-md-6">
+                        <label for="lastname" class="form-label fw-bold">Apellido:</label>
+                        <input type="text" id="lastname" name="lastname" class="form-control" placeholder="Ingrese el apellido" required>
+                    </div>
+                    
+                    <!-- Campo Email (Textbox) -->
+                    <div class="col-md-6">
+                        <label for="email" class="form-label fw-bold">Email (opcional):</label>
+                        <div class="input-group">
+                            <span class="input-group-text">@</span>
+                            <input type="email" id="email" name="email" class="form-control" placeholder="correo@ejemplo.com">
+                        </div>
+                    </div>
+                    
+                    <!-- Campo Grupo asignado (Textbox) -->
+                    <div class="col-md-6">
+                        <label for="assignedGroup" class="form-label fw-bold">Grupo asignado:</label>
+                        <input type="text" id="assignedGroup" name="assignedGroup" class="form-control" placeholder="Ingrese el número de grupo" required>
+                    </div>
+                    
+                    <!-- Campo Contraseña (Password) -->
+                    <div class="col-md-6">
+                        <label for="password" class="form-label fw-bold">Contraseña:</label>
+                        <input type="password" id="password" name="password" class="form-control" placeholder="Ingrese la contraseña" required>
+                    </div>
+                    
+                    <div class="col-12 mt-4">
+                        <!-- CONTENEDOR DE BOTONES MEJORADO -->
+                        <div class="button-container-desktop d-none d-md-flex gap-2 justify-content-center">
+                            <button id="addButton" class="btn btn-action">
+                                <i class="bi bi-person-plus"></i> Registrar Administrador
+                            </button>
+                            <button id="clearButton" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button id="exitButton" class="btn btn-danger">
+                                <i class="bi bi-box-arrow-right"></i> Salir
+                            </button>
+                        </div>
+                        
+                        <div class="button-container-mobile d-md-none">
+                            <button id="addButtonMobile" class="btn">
+                                <i class="bi bi-person-plus"></i> Registrar
+                            </button>
+                            <button id="clearButtonMobile" class="btn">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </button>
+                            <button id="exitButtonMobile" class="btn">
+                                <i class="bi bi-box-arrow-right"></i> Salir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de Registros - TODOS en una sola tabla -->
+            <div class="section">
+                <h2 class="text-center mb-4"><i class="bi bi-list-check"></i> Lista de Administradores</h2>
+                <div id="adminList">
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando administradores...</span>
+                        </div>
+                        <p class="mt-2">Cargando administradores...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Ayuda -->
+    <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title" id="helpModalLabel">
+                        <i class="bi bi-info-circle"></i> Guía para Registrar Administradores
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="help-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <div class="step-title">Información Básica</div>
+                            <div class="step-description">
+                                Complete los campos obligatorios: nombre, apellido, grupo asignado y contraseña. El campo de email es opcional.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <div class="step-title">Configuración de Privilegios</div>
+                            <div class="step-description">
+                                Seleccione el tipo de privilegio: Anciano o Siervo ministerial. Marque la casilla "Auxiliar" si corresponde.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <div class="step-title">Administrador Principal</div>
+                            <div class="step-description">
+                                Marque esta casilla si el usuario tendrá permisos de administrador principal con acceso completo al sistema.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <div class="step-title">Grupo Asignado</div>
+                            <div class="step-description">
+                                Ingrese el número del grupo que será asignado al administrador. Solo se permiten números enteros positivos.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <div class="step-title">Email (Opcional)</div>
+                            <div class="step-description">
+                                Si desea, puede ingresar un correo electrónico para el administrador. El sistema validará que tenga un formato correcto.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="help-note">
+                        <strong><i class="bi bi-lightbulb"></i> Nota importante:</strong><br>
+                        • Todos los campos excepto el email son obligatorios.<br>
+                        • El sistema generará automáticamente un ID de usuario único.<br>
+                        • No se permiten usuarios duplicados en el mismo grupo.<br>
+                        • Los administradores principales tienen acceso completo al sistema.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" data-bs-dismiss="modal">
+                        <i class="bi bi-check-circle"></i> Entendido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar administrador -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-custom">
+                    <h5 class="modal-title" id="editModalLabel"><i class="bi bi-pencil-square"></i> Editar Administrador</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <input type="hidden" id="editId">
+                        
+                        <!-- Campo Nombre (Textbox) -->
+                        <div class="col-md-6">
+                            <label for="editName" class="form-label fw-bold">Nombre:</label>
+                            <input type="text" id="editName" name="editName" class="form-control">
+                        </div>
+                        
+                        <!-- Campo Apellido (Textbox) -->
+                        <div class="col-md-6">
+                            <label for="editLastname" class="form-label fw-bold">Apellido:</label>
+                            <input type="text" id="editLastname" name="editLastname" class="form-control">
+                        </div>
+                        
+                        <!-- Campo Email (Textbox) -->
+                        <div class="col-md-6">
+                            <label for="editEmail" class="form-label fw-bold">Email (opcional):</label>
+                            <div class="input-group">
+                                <span class="input-group-text">@</span>
+                                <input type="email" id="editEmail" name="editEmail" class="form-control" placeholder="correo@ejemplo.com">
+                            </div>
+                        </div>
+                        
+                        <!-- Campo Auxiliar (Checkbox) -->
+                        <div class="col-12">
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editAssistant" name="editAssistant">
+                                    <label class="form-check-label fw-bold" for="editAssistant">
+                                        Auxiliar
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Campo Privilegio (Dropdown) -->
+                        <div class="col-md-6">
+                            <label for="editPrivilege" class="form-label fw-bold">Privilegio:</label>
+                            <select id="editPrivilege" name="editPrivilege" class="form-select form-select-sm">
+                                <option value="">Seleccione una opción</option>
+                                <option value="elder">Anciano</option>
+                                <option value="ministerial_servant">Siervo ministerial</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Campo Administrador principal (Checkbox) -->
+                        <div class="col-12">
+                            <div class="checkbox-group">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editMasterAdmin" name="editMasterAdmin">
+                                    <label class="form-check-label fw-bold" for="editMasterAdmin">
+                                        Administrador principal
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Campo Grupo asignado (Textbox) -->
+                        <div class="col-md-6">
+                            <label for="editAssignedGroup" class="form-label fw-bold">Grupo asignado:</label>
+                            <input type="text" id="editAssignedGroup" name="editAssignedGroup" class="form-control">
+                        </div>
+                        
+                        <!-- Campo Contraseña (Password) -->
+                        <div class="col-md-6">
+                            <label for="editPassword" class="form-label fw-bold">Contraseña:</label>
+                            <input type="password" id="editPassword" name="editPassword" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveEditButton" class="btn btn-custom"><i class="bi bi-check-circle"></i> Aceptar</button>
+                    <button id="cancelEditButton" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Variables globales
+        let currentEditId = null;
+        let administrators = [];
+        const editModalElement = new bootstrap.Modal(document.getElementById('editModal'));
+
+        // FUNCIONES DE NOTIFICACIÓN JQUERY - IDÉNTICAS AL PRIMER CÓDIGO
+        function showNotification(message, type = 'warning', duration = 5000) {
+            $('.jquery-alert').remove();
+            
+            const iconClass = getIconForType(type);
+            const alertClass = `jquery-alert-${type}`;
+            
+            const notification = $(`
+                <div class="jquery-alert">
+                    <div class="jquery-alert-content ${alertClass}">
+                        <i class="jquery-alert-icon ${iconClass}"></i>
+                        <span class="jquery-alert-message">${message}</span>
+                        <button class="jquery-alert-close">&times;</button>
+                    </div>
+                </div>
+            `);
+            
+            $('body').append(notification);
+            
+            notification.hide().fadeIn(400);
+            
+            notification.find('.jquery-alert-close').click(function() {
+                closeNotification(notification);
+            });
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    closeNotification(notification);
+                }, duration);
+            }
+            
+            return notification;
+        }
+        
+        function getIconForType(type) {
+            switch(type) {
+                case 'success': return 'bi bi-check-circle-fill';
+                case 'error': return 'bi bi-exclamation-triangle-fill';
+                case 'warning': return 'bi bi-exclamation-triangle-fill';
+                case 'info': return 'bi bi-info-circle-fill';
+                default: return 'bi bi-info-circle-fill';
+            }
+        }
+        
+        function closeNotification(notification) {
+            notification.fadeOut(400, function() {
+                $(this).remove();
+            });
+        }
+        
+        // FUNCIONES DE CONFIRMACIÓN JQUERY - IDÉNTICAS AL PRIMER CÓDIGO
+        function showConfirm(message, onAccept, onCancel = null) {
+            // Crear overlay
+            const overlay = $('<div class="jquery-confirm-overlay"></div>');
+            
+            // Crear diálogo de confirmación
+            const confirmDialog = $(`
+                <div class="jquery-confirm">
+                    <div class="jquery-confirm-header">
+                        <h4 class="jquery-confirm-title">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Confirmar acción
+                        </h4>
+                    </div>
+                    <div class="jquery-confirm-body">
+                        ${message}
+                    </div>
+                    <div class="jquery-confirm-footer">
+                        <button class="jquery-confirm-btn jquery-confirm-cancel">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button class="jquery-confirm-btn jquery-confirm-accept">
+                            <i class="bi bi-check-circle"></i> Aceptar
+                        </button>
+                    </div>
+                </div>
+            `);
+            
+            // Agregar al body
+            $('body').append(overlay).append(confirmDialog);
+            
+            // Mostrar con animación
+            overlay.fadeIn(300);
+            confirmDialog.hide().fadeIn(400);
+            
+            // Event listeners para los botones
+            confirmDialog.find('.jquery-confirm-cancel').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            confirmDialog.find('.jquery-confirm-accept').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onAccept) onAccept();
+            });
+            
+            // Cerrar al hacer click en el overlay
+            overlay.click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            // Cerrar con tecla Escape
+            $(document).on('keydown.confirm', function(e) {
+                if (e.key === 'Escape') {
+                    closeConfirm(overlay, confirmDialog);
+                    if (onCancel) onCancel();
+                }
+            });
+        }
+        
+        function closeConfirm(overlay, confirmDialog) {
+            confirmDialog.fadeOut(300, function() {
+                $(this).remove();
+            });
+            overlay.fadeOut(300, function() {
+                $(this).remove();
+            });
+            $(document).off('keydown.confirm');
+        }
+        
+        // Reemplazar funciones de alerta existentes
+        function showError(message) {
+            showNotification(message, 'error', 5000);
+        }
+        
+        function showSuccess(message) {
+            showNotification(message, 'success', 3000);
+        }
+        
+        function showWarning(message) {
+            showNotification(message, 'warning', 4000);
+        }
+        
+        function showInfo(message) {
+            showNotification(message, 'info', 4000);
+        }
+
+        // Función para inicializar los tooltips
+        function inicializarTooltips() {
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            const tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        }
+
+        // Función para cerrar el modal de edición
+        function closeEditModal() {
+            editModalElement.hide();
+            currentEditId = null;
+        }
+
+        // Función para eliminar acentos y caracteres especiales
+        function eliminarAcentos(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar event listeners para botones móviles
+            configurarBotonesMoviles();
+
+            // Inicializar la página
+            inicializarPagina();
+        });
+
+        // Función para configurar botones móviles
+        function configurarBotonesMoviles() {
+            // Botón Agregar Registro (móvil)
+            document.getElementById('addButtonMobile').addEventListener('click', function() {
+                agregarAdministrador();
+            });
+
+            // Botón Cancelar (móvil)
+            document.getElementById('clearButtonMobile').addEventListener('click', function() {
+                limpiarFormulario();
+            });
+
+            // Botón Salir (móvil)
+            document.getElementById('exitButtonMobile').addEventListener('click', function() {
+                showConfirm(
+                    '¿Está seguro de que desea salir?',
+                    function() {
+                        window.location.href = 'administration_landingPage.html';
+                    },
+                    function() {
+                        showInfo('Acción cancelada');
+                    }
+                );
+            });
+        }
+
+        async function inicializarPagina() {
+            try {
+                // Cargar administradores existentes
+                await cargarAdministradores();
+                
+                // Configurar event listeners
+                configurarEventListeners();
+                
+            } catch (error) {
+                console.error('Error inicializando página:', error);
+                showError('Error al inicializar la página: ' + error.message);
+            }
+        }
+
+        // Función para validar solo letras (sin caracteres especiales)
+        function isValidName(text) {
+            return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(text);
+        }
+
+        // Función para validar números enteros positivos (no negativos ni ceros)
+        function isValidGroupNumber(number) {
+            return /^[1-9]\d*$/.test(number);
+        }
+
+        // Función para validar email
+        function isValidEmail(email) {
+            if (!email || email.trim() === '') return true; // Email es opcional
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Función para generar el userId (name+lastname+@+assigned_group en minúsculas)
+        function generateUserId(name, lastname, assignedGroup) {
+            // Eliminar acentos y caracteres especiales, convertir a minúsculas
+            const cleanName = eliminarAcentos(name);
+            const cleanLastname = eliminarAcentos(lastname);
+            
+            // Reemplazar espacios por nada
+            const finalName = cleanName.replace(/\s/g, '');
+            const finalLastname = cleanLastname.replace(/\s/g, '');
+            
+            return `${finalName}${finalLastname}@${assignedGroup}`;
+        }
+
+        // Función para verificar si el userId ya existe
+        async function checkUserIdExists(userId) {
+            try {
+                const snapshot = await db.collection('administrators')
+                    .where('userId', '==', userId)
+                    .get();
+                
+                return !snapshot.empty;
+            } catch (error) {
+                console.error('Error al verificar userId:', error);
+                return false;
+            }
+        }
+
+        async function cargarAdministradores() {
+            try {
+                const adminList = document.getElementById('adminList');
+                
+                adminList.innerHTML = `
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Cargando administradores...</span>
+                        </div>
+                        <p class="mt-2">Cargando administradores...</p>
+                    </div>
+                `;
+                
+                const querySnapshot = await db.collection('administrators')
+                    .orderBy('created_at', 'desc')
+                    .get();
+
+                if (querySnapshot.empty) {
+                    adminList.innerHTML = '<div class="alert alert-info text-center">No hay administradores registrados.</div>';
+                    return;
+                }
+
+                administrators = [];
+                querySnapshot.forEach(doc => {
+                    const data = doc.data();
+                    administrators.push({
+                        id: doc.id,
+                        ...data
+                    });
+                });
+
+                // Mostrar los administradores en tabla
+                mostrarAdministradoresEnTabla(administrators);
+
+            } catch (error) {
+                console.error('Error cargando administradores:', error);
+                showError('Error al cargar los administradores: ' + error.message);
+                adminList.innerHTML = '<div class="alert alert-danger text-center">Error al cargar los administradores.</div>';
+            }
+        }
+
+        function mostrarAdministradoresEnTabla(administradores) {
+            const adminList = document.getElementById('adminList');
+            
+            if (administradores.length === 0) {
+                adminList.innerHTML = '<div class="alert alert-info text-center">No se encontraron administradores.</div>';
+                return;
+            }
+            
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Email</th>
+                                <th>Privilegio</th>
+                                <th>Auxiliar</th>
+                                <th>Admin Principal</th>
+                                <th>Grupo</th>
+                                <th>Usuario</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            administradores.forEach(admin => {
+                // Mostrar "Sí" o "No" para booleanos
+                const esAuxiliar = admin.assistant ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                const esAdminPrincipal = admin.master_admin ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                const privilegio = admin.elder ? 'Anciano' : (admin.ministerial_servant ? 'Siervo ministerial' : 'Ninguno');
+                
+                html += `
+                    <tr>
+                        <td>${admin.name} ${admin.lastname}</td>
+                        <td>${admin.email || 'No especificado'}</td>
+                        <td>${privilegio}</td>
+                        <td>${esAuxiliar}</td>
+                        <td>${esAdminPrincipal}</td>
+                        <td>${admin.assigned_group}</td>
+                        <td>${admin.userId}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button onclick="abrirModalEdicion('${admin.id}')" 
+                                        class="btn btn-warning" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="Editar administrador">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button onclick="eliminarAdministrador('${admin.id}')" 
+                                        class="btn btn-danger" 
+                                        data-bs-toggle="tooltip" 
+                                        data-bs-placement="top" 
+                                        title="Eliminar administrador">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                <!-- CONTENEDOR PARA MÓVILES -->
+                <div class="mobile-cards-container">
+            `;
+            
+            // Agregar cards para móviles
+            administradores.forEach(admin => {
+                // Mostrar "Sí" o "No" para booleanos
+                const esAuxiliar = admin.assistant ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                const esAdminPrincipal = admin.master_admin ? 
+                    '<span class="badge badge-activo bg-success">Sí</span>' : 
+                    '<span class="badge badge-inactivo bg-danger">No</span>';
+                
+                const privilegio = admin.elder ? 'Anciano' : (admin.ministerial_servant ? 'Siervo ministerial' : 'Ninguno');
+                
+                html += `
+                    <div class="mobile-card">
+                        <div class="mobile-card-header">
+                            <h3 class="mobile-card-title">${admin.name} ${admin.lastname}</h3>
+                        </div>
+                        <div class="mobile-card-body">
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Email:</span>
+                                <span class="mobile-card-value">${admin.email || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Privilegio:</span>
+                                <span class="mobile-card-value">${privilegio}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Auxiliar:</span>
+                                <span class="mobile-card-value">${esAuxiliar}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Admin Principal:</span>
+                                <span class="mobile-card-value">${esAdminPrincipal}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Grupo:</span>
+                                <span class="mobile-card-value">${admin.assigned_group}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Usuario:</span>
+                                <span class="mobile-card-value">${admin.userId}</span>
+                            </div>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <button onclick="abrirModalEdicion('${admin.id}')" 
+                                    class="btn btn-warning btn-sm">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button onclick="eliminarAdministrador('${admin.id}')" 
+                                    class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                </div>
+                <div class="mt-3 text-center text-muted">
+                    <small>Mostrando ${administradores.length} administrador(es)</small>
+                </div>
+            `;
+            
+            adminList.innerHTML = html;
+            
+            // Inicializar los tooltips después de crear la tabla
+            inicializarTooltips();
+        }
+
+        async function agregarAdministrador() {
+            try {
+                // Obtener valores de los campos
+                const assistant = document.getElementById('assistant').checked;
+                const privilege = document.getElementById('privilege').value;
+                const masterAdmin = document.getElementById('masterAdmin').checked;
+                const name = document.getElementById('name').value.trim();
+                const lastname = document.getElementById('lastname').value.trim();
+                const email = document.getElementById('email').value.trim();
+                const assignedGroup = document.getElementById('assignedGroup').value.trim();
+                const password = document.getElementById('password').value;
+
+                // Validar campos
+                let isValid = true;
+                
+                // Validar nombre
+                if (name === '') {
+                    showWarning('El nombre es obligatorio');
+                    isValid = false;
+                } else if (!isValidName(name)) {
+                    showWarning('El nombre solo puede contener letras y espacios');
+                    isValid = false;
+                }
+                
+                // Validar apellido
+                if (lastname === '') {
+                    showWarning('El apellido es obligatorio');
+                    isValid = false;
+                } else if (!isValidName(lastname)) {
+                    showWarning('El apellido solo puede contener letras y espacios');
+                    isValid = false;
+                }
+                
+                // Validar email
+                if (!isValidEmail(email)) {
+                    showWarning('El formato del email no es válido');
+                    isValid = false;
+                }
+                
+                // Validar grupo asignado
+                if (assignedGroup === '') {
+                    showWarning('El grupo asignado es obligatorio');
+                    isValid = false;
+                } else if (!isValidGroupNumber(assignedGroup)) {
+                    showWarning('Debe ingresar un número entero positivo (no cero)');
+                    isValid = false;
+                }
+                
+                // Validar contraseña
+                if (password === '') {
+                    showWarning('La contraseña es obligatoria');
+                    isValid = false;
+                }
+                
+                // Si el formulario es válido, verificar si el userId ya existe
+                if (isValid) {
+                    try {
+                        // Generar userId
+                        const userId = generateUserId(name, lastname, assignedGroup);
+                        
+                        // Verificar si el userId ya existe
+                        const userIdExists = await checkUserIdExists(userId);
+                        if (userIdExists) {
+                            showWarning('El usuario ya existe, favor de verificar los datos');
+                            return;
+                        }
+                        
+                        // Preparar datos para Firestore
+                        const adminData = {
+                            assistant: assistant,
+                            elder: privilege === 'elder',
+                            ministerial_servant: privilege === 'ministerial_servant',
+                            master_admin: masterAdmin,
+                            name: name,
+                            lastname: lastname,
+                            email: email || '',
+                            assigned_group: parseInt(assignedGroup),
+                            password: password,
+                            userId: userId,
+                            created_at: firebase.firestore.FieldValue.serverTimestamp()
+                        };
+                        
+                        // Agregar documento a la colección administrators
+                        await db.collection('administrators').add(adminData);
+                        
+                        showSuccess('Administrador registrado con éxito');
+                        limpiarFormulario();
+                        await cargarAdministradores();
+                        
+                    } catch (error) {
+                        console.error('Error al agregar documento: ', error);
+                        showError('Ocurrió un error al registrar el administrador');
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error agregando administrador:', error);
+                showError('Error al agregar el administrador: ' + error.message);
+            }
+        }
+
+        async function abrirModalEdicion(adminId) {
+            try {
+                currentEditId = adminId;
+                const doc = await db.collection('administrators').doc(adminId).get();
+                
+                if (!doc.exists) {
+                    showError('El administrador no existe.');
+                    return;
+                }
+                
+                const admin = doc.data();
+                
+                // Llenar formulario de edición
+                document.getElementById('editId').value = adminId;
+                document.getElementById('editName').value = admin.name || '';
+                document.getElementById('editLastname').value = admin.lastname || '';
+                document.getElementById('editEmail').value = admin.email || '';
+                document.getElementById('editAssistant').checked = admin.assistant || false;
+                document.getElementById('editPrivilege').value = admin.elder ? 'elder' : (admin.ministerial_servant ? 'ministerial_servant' : '');
+                document.getElementById('editMasterAdmin').checked = admin.master_admin || false;
+                document.getElementById('editAssignedGroup').value = admin.assigned_group || '';
+                document.getElementById('editPassword').value = admin.password || '';
+                
+                editModalElement.show();
+                
+            } catch (error) {
+                console.error('Error abriendo modal de edición:', error);
+                showError('Error al cargar el administrador: ' + error.message);
+            }
+        }
+
+        async function guardarEdicion() {
+            try {
+                if (!currentEditId) return;
+                
+                // Obtener valores de los campos
+                const name = document.getElementById('editName').value.trim();
+                const lastname = document.getElementById('editLastname').value.trim();
+                const email = document.getElementById('editEmail').value.trim();
+                const assistant = document.getElementById('editAssistant').checked;
+                const privilege = document.getElementById('editPrivilege').value;
+                const masterAdmin = document.getElementById('editMasterAdmin').checked;
+                const assignedGroup = document.getElementById('editAssignedGroup').value.trim();
+                const password = document.getElementById('editPassword').value;
+                
+                // Validar campos
+                let isValid = true;
+                
+                // Validar nombre
+                if (name === '') {
+                    showWarning('El nombre es obligatorio');
+                    isValid = false;
+                } else if (!isValidName(name)) {
+                    showWarning('El nombre solo puede contener letras y espacios');
+                    isValid = false;
+                }
+                
+                // Validar apellido
+                if (lastname === '') {
+                    showWarning('El apellido es obligatorio');
+                    isValid = false;
+                } else if (!isValidName(lastname)) {
+                    showWarning('El apellido solo puede contener letras y espacios');
+                    isValid = false;
+                }
+                
+                // Validar email
+                if (!isValidEmail(email)) {
+                    showWarning('El formato del email no es válido');
+                    isValid = false;
+                }
+                
+                // Validar grupo asignado
+                if (assignedGroup === '') {
+                    showWarning('El grupo asignado es obligatorio');
+                    isValid = false;
+                } else if (!isValidGroupNumber(assignedGroup)) {
+                    showWarning('Debe ingresar un número entero positivo (no cero)');
+                    isValid = false;
+                }
+                
+                if (!isValid) return;
+                
+                try {
+                    // Obtener el administrador actual
+                    const currentAdmin = administrators.find(a => a.id === currentEditId);
+                    
+                    // Generar nuevo userId
+                    const userId = generateUserId(name, lastname, assignedGroup);
+                    
+                    // Verificar si el nuevo userId ya existe (excluyendo el registro actual)
+                    if (userId !== currentAdmin.userId) {
+                        const userIdExists = await checkUserIdExists(userId);
+                        if (userIdExists) {
+                            showWarning('El usuario ya existe, favor de verificar los datos');
+                            return;
+                        }
+                    }
+                    
+                    // Preparar datos para Firestore
+                    const adminData = {
+                        assistant: assistant,
+                        elder: privilege === 'elder',
+                        ministerial_servant: privilege === 'ministerial_servant',
+                        master_admin: masterAdmin,
+                        name: name,
+                        lastname: lastname,
+                        email: email || '',
+                        assigned_group: parseInt(assignedGroup),
+                        password: password,
+                        userId: userId,
+                        updated_at: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+                    
+                    // Actualizar documento en la colección administrators
+                    await db.collection('administrators').doc(currentEditId).update(adminData);
+                    
+                    // Mostrar mensaje de éxito y cerrar modal
+                    showSuccess('Registro actualizado');
+                    closeEditModal();
+                    
+                    // Recargar la lista de administradores
+                    await cargarAdministradores();
+                    
+                } catch (error) {
+                    console.error('Error al actualizar documento: ', error);
+                    showError('Ocurrió un error al actualizar el administrador');
+                }
+            } catch (error) {
+                console.error('Error guardando edición:', error);
+                showError('Error al actualizar el administrador: ' + error.message);
+            }
+        }
+
+        async function eliminarAdministrador(adminId) {
+            showConfirm(
+                '¿Está seguro de que desea eliminar este administrador? Esta acción no se puede deshacer.',
+                function() {
+                    // Función de aceptar
+                    deleteAdministrator(adminId);
+                },
+                function() {
+                    // Función de cancelar
+                    showInfo('Eliminación cancelada');
+                }
+            );
+        }
+
+        // FUNCIÓN ORIGINAL DE ELIMINAR (sin cambios)
+        async function deleteAdministrator(adminId) {
+            try {
+                await db.collection('administrators').doc(adminId).delete();
+                showSuccess('Administrador eliminado correctamente.');
+                
+                await cargarAdministradores();
+            } catch (error) {
+                console.error('Error al eliminar administrador:', error);
+                showError('Error al eliminar el administrador: ' + error.message);
+            }
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('assistant').checked = false;
+            document.getElementById('privilege').value = '';
+            document.getElementById('masterAdmin').checked = false;
+            document.getElementById('name').value = '';
+            document.getElementById('lastname').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('assignedGroup').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function configurarEventListeners() {
+            // Botones principales (escritorio)
+            document.getElementById('addButton').addEventListener('click', agregarAdministrador);
+            document.getElementById('clearButton').addEventListener('click', limpiarFormulario);
+            document.getElementById('exitButton').addEventListener('click', function() {
+                showConfirm(
+                    '¿Está seguro de que desea salir?',
+                    function() {
+                        window.location.href = 'administration_landingPage.html';
+                    },
+                    function() {
+                        showInfo('Acción cancelada');
+                    }
+                );
+            });
+            
+            // Botones del modal
+            document.getElementById('saveEditButton').addEventListener('click', guardarEdicion);
+            document.getElementById('cancelEditButton').addEventListener('click', closeEditModal);
+            
+            // Validación en tiempo real para el campo nombre
+            document.getElementById('name').addEventListener('input', function() {
+                if (!isValidName(this.value) && this.value !== '') {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            // Validación en tiempo real para el campo apellido
+            document.getElementById('lastname').addEventListener('input', function() {
+                if (!isValidName(this.value) && this.value !== '') {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            // Validación en tiempo real para el campo email
+            document.getElementById('email').addEventListener('input', function() {
+                if (!isValidEmail(this.value) && this.value !== '') {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+
+            // Validación en tiempo real para el campo grupo asignado
+            document.getElementById('assignedGroup').addEventListener('input', function() {
+                if (!isValidGroupNumber(this.value) && this.value !== '') {
+                    this.classList.add('is-invalid');
+                } else {
+                    this.classList.remove('is-invalid');
+                }
+            });
+            
+            // Inicializar tooltips existentes al cargar la página
+            inicializarTooltips();
+        }
+    </script>
+</body>
+</html>

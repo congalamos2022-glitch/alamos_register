@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultas - Auxiliares</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+ 
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #f6f8fa;
+            --accent-color: #ecf1f4;
+            --light-color: #ecf0f1;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6976dd 0%, #6976dd 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .dashboard-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #d6dbfb);
+            color: rgb(7, 7, 7);
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .user-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px auto;
+            max-width: 600px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #007bff, #0056b3);
+            border: none;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(to right, #0056b3, #004a9f);
+            transform: translateY(-2px);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, var(--danger-color), #c0392b);
+            border: none;
+        }
+        
+        .btn-danger:hover {
+            background: linear-gradient(to right, #c0392b, var(--danger-color));
+        }
+        
+        .btn-custom {
+            background-color: #667eea;
+            border-color: #667eea;
+            color: white;
+        }
+
+        .btn-custom:hover {
+            background-color: #5a6fd8;
+            border-color: #5a6fd8;
+            color: white;
+        }
+        
+        .logout-btn {
+            background: linear-gradient(to right, var(--danger-color), #c0392b);
+            border: none;
+            border-radius: 25px;
+            padding: 10px 25px;
+            font-weight: 500;
+            transition: transform 0.3s ease;     
+        }
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .error-message {
+            display: none;
+        }
+        
+        .query-section {
+            display: none;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+        }
+        
+        .checkbox-group {
+            margin: 15px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 8px;
+            border: 1px solid #e0f0ff;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .custom-left-border {
+            border-left: 4px solid #667eea;
+        }
+        
+        .table-responsive {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .table th {
+            background: linear-gradient(to right, #6976dd);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .table th, .table td {
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .form-select {
+            max-width: 300px;
+        }
+        
+        .modal-header-custom {
+            background-color: #667eea;
+            color: white;
+        }
+        
+        /* ESTILOS PARA NOTIFICACIONES JQUERY */
+        .jquery-alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 500px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+        
+        .jquery-alert-content {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            background: #ff9800;
+            color: white;
+            font-weight: 500;
+        }
+        
+        .jquery-alert-icon {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+        
+        .jquery-alert-message {
+            flex: 1;
+        }
+        
+        .jquery-alert-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-left: 10px;
+            opacity: 0.8;
+        }
+        
+        .jquery-alert-close:hover {
+            opacity: 1;
+        }
+        
+        .jquery-alert-success {
+            background: #28a745 !important;
+        }
+        
+        .jquery-alert-error {
+            background: #dc3545 !important;
+        }
+        
+        .jquery-alert-warning {
+            background: #ff9800 !important;
+        }
+        
+        .jquery-alert-info {
+            background: #17a2b8 !important;
+        }
+
+        /* ESTILOS PARA CONFIRMACIÓN JQUERY */
+        .jquery-confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            display: none;
+        }
+        
+        .jquery-confirm {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            z-index: 10001;
+            min-width: 400px;
+            max-width: 500px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .jquery-confirm-header {
+            background: #ff9800;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .jquery-confirm-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .jquery-confirm-body {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .jquery-confirm-footer {
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            border-top: 1px solid #eee;
+        }
+        
+        .jquery-confirm-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .jquery-confirm-cancel {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .jquery-confirm-cancel:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .jquery-confirm-accept {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .jquery-confirm-accept:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* ESTILOS PARA CARDS RESPONSIVAS EN MÓVILES Y TABLETS VERTICALES */
+        .mobile-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .mobile-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        .mobile-card-title {
+            font-weight: bold;
+            color: #667eea;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        
+        .mobile-card-body {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        
+        .mobile-card-field {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .mobile-card-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.85rem;
+            margin-bottom: 0;
+            min-width: 120px;
+        }
+        
+        .mobile-card-value {
+            color: #333;
+            font-size: 0.9rem;
+            text-align: right;
+            flex: 1;
+        }
+        
+        .mobile-card-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .mobile-cards-container {
+            display: none;
+        }
+
+        /* MODIFICACIÓN PRINCIPAL: Cambiar el breakpoint a 1024px para tablets */
+        @media (max-width: 1024px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .dashboard-container {
+                border-radius: 10px;
+            }
+            
+            .form-select {
+                max-width: 100%;
+            }
+            
+            .jquery-alert {
+                left: 10px;
+                right: 10px;
+                min-width: auto;
+                max-width: none;
+            }
+            
+            .jquery-confirm {
+                min-width: 90%;
+                max-width: 90%;
+                margin: 0 5%;
+            }
+            
+            .jquery-confirm-footer {
+                flex-direction: column;
+            }
+            
+            .jquery-confirm-btn {
+                width: 100%;
+            }
+            
+            /* Mostrar cards y ocultar tabla en móviles y tablets verticales */
+            .desktop-table {
+                display: none !important;
+            }
+            
+            .mobile-cards-container {
+                display: block !important;
+            }
+            
+            .feature-card {
+                margin-bottom: 15px;
+            }
+            
+            /* Ajustes específicos para tablets en orientación vertical */
+            @media (max-width: 1024px) and (min-width: 769px) {
+                .mobile-card {
+                    padding: 20px;
+                }
+                
+                .mobile-card-title {
+                    font-size: 1.2rem;
+                }
+                
+                .mobile-card-label {
+                    font-size: 0.95rem;
+                    min-width: 140px;
+                }
+                
+                .mobile-card-value {
+                    font-size: 1rem;
+                }
+                
+                .mobile-card-actions {
+                    gap: 15px;
+                }
+            }
+        }
+
+        @media (min-width: 1025px) {
+            .mobile-cards-container {
+                display: none !important;
+            }
+            
+            .desktop-table {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1 class="mb-3"><i class="bi bi-search"></i> Consultas - Auxiliares</h1>
+            <div class="user-info">
+                <div id="welcomeMessage" class="fw-bold fs-5">Bienvenido hno: </div>
+                <div id="groupInfo" class="text-primary mt-2 fw-medium"></div>
+            </div>
+        </div>
+
+        <div class="content p-4">
+            <div id="errorMessage" class="alert alert-danger error-message"></div>
+            
+            <h2 class="text-center text-dark mb-4">Seleccione el tipo de consulta</h2>
+            
+            <!-- Acordeón Bootstrap para móviles -->
+            <div class="accordion d-md-none" id="queriesAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#userQueryCollapse">
+                            <i class="bi bi-person me-2"></i>Consulta por Usuarios
+                        </button>
+                    </h2>
+                    <div id="userQueryCollapse" class="accordion-collapse collapse" data-bs-parent="#queriesAccordion">
+                        <div class="accordion-body">
+                            <p class="card-text">Buscar registros por usuario específico</p>
+                            <button class="btn btn-custom w-100" onclick="showQuerySection('user')">
+                                <i class="bi bi-search"></i> Abrir Consulta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#privilegeQueryCollapse">
+                            <i class="bi bi-award me-2"></i>Consulta por Privilegios
+                        </button>
+                    </h2>
+                    <div id="privilegeQueryCollapse" class="accordion-collapse collapse" data-bs-parent="#queriesAccordion">
+                        <div class="accordion-body">
+                            <p class="card-text">Buscar registros por tipo de privilegio</p>
+                            <button class="btn btn-custom w-100" onclick="showQuerySection('privilege')">
+                                <i class="bi bi-search"></i> Abrir Consulta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#groupQueryCollapse">
+                            <i class="bi bi-people me-2"></i>Consulta por Grupo
+                        </button>
+                    </h2>
+                    <div id="groupQueryCollapse" class="accordion-collapse collapse" data-bs-parent="#queriesAccordion">
+                        <div class="accordion-body">
+                            <p class="card-text">Ver todos los registros del grupo</p>
+                            <button class="btn btn-custom w-100" onclick="showQuerySection('group')">
+                                <i class="bi bi-search"></i> Abrir Consulta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards para escritorio -->
+            <div class="row g-4 d-none d-md-flex">
+                <div class="col-md-4">
+                    <div class="card feature-card h-100" onclick="showQuerySection('user')">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Consulta por Usuarios</h3>
+                            <p class="card-text">Buscar registros por usuario específico</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card h-100" onclick="showQuerySection('privilege')">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Consulta por Privilegios</h3>
+                            <p class="card-text">Buscar registros por tipo de privilegio</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="card feature-card h-100" onclick="showQuerySection('group')">
+                        <div class="card-body text-center">
+                            <h3 class="card-title">Consulta por Grupo</h3>
+                            <p class="card-text">Ver todos los registros del grupo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección de consulta por usuarios -->
+            <div id="userQuerySection" class="query-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">Consulta por Usuarios</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="hideQuerySection('user')">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </button>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="userSelect" class="form-label fw-bold">Seleccione el usuario:</label>
+                        <select id="userSelect" class="form-select">
+                            <option value="">-- Seleccione un usuario --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="userMonthSelect" class="form-label fw-bold">Seleccione el mes:</label>
+                        <select id="userMonthSelect" class="form-select">
+                            <option value="">-- Seleccione un mes --</option>
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="searchUserBtn" class="btn btn-custom">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>
+                
+                <div id="userResults" class="mt-4"></div>
+            </div>
+
+            <!-- Sección de consulta por privilegios -->
+            <div id="privilegeQuerySection" class="query-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">Consulta por Privilegios</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="hideQuerySection('privilege')">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </button>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label for="privilegeSelect" class="form-label fw-bold">Seleccione el privilegio:</label>
+                        <select id="privilegeSelect" class="form-select">
+                            <option value="">-- Seleccione un privilegio --</option>
+                            <option value="Publicador">Publicador</option>
+                            <option value="Precursor auxiliar">Precursor auxiliar</option>
+                            <option value="Precursor regular">Precursor regular</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="privilegeMonthSelect" class="form-label fw-bold">Seleccione el mes:</label>
+                        <select id="privilegeMonthSelect" class="form-select">
+                            <option value="">-- Seleccione un mes --</option>
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="searchPrivilegeBtn" class="btn btn-custom">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>
+                
+                <div id="privilegeResults" class="mt-4"></div>
+            </div>
+
+            <!-- Sección de consulta por grupo -->
+            <div id="groupQuerySection" class="query-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h3 class="mb-0">Consulta por Grupo</h3>
+                    <button class="btn btn-secondary btn-sm" onclick="hideQuerySection('group')">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </button>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="groupMonthSelect" class="form-label fw-bold">Seleccione el mes:</label>
+                        <select id="groupMonthSelect" class="form-select">
+                            <option value="">-- Seleccione un mes --</option>
+                            <option value="Enero">Enero</option>
+                            <option value="Febrero">Febrero</option>
+                            <option value="Marzo">Marzo</option>
+                            <option value="Abril">Abril</option>
+                            <option value="Mayo">Mayo</option>
+                            <option value="Junio">Junio</option>
+                            <option value="Julio">Julio</option>
+                            <option value="Agosto">Agosto</option>
+                            <option value="Septiembre">Septiembre</option>
+                            <option value="Octubre">Octubre</option>
+                            <option value="Noviembre">Noviembre</option>
+                            <option value="Diciembre">Diciembre</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button id="searchGroupBtn" class="btn btn-custom">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>                
+                <div id="groupResults" class="mt-4"></div>
+            </div>
+
+            <div class="text-center mt-4">
+                <button class="btn btn-danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Salir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para editar registro -->
+    <div id="editModal" class="modal fade" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-header-custom">
+                    <h5 class="modal-title">Editar Registro</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Publicador:</label>
+                            <input type="text" id="editName" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Mes de servicio:</label>
+                            <select id="editMonth" class="form-select">
+                                <option value="Enero">Enero</option>
+                                <option value="Febrero">Febrero</option>
+                                <option value="Marzo">Marzo</option>
+                                <option value="Abril">Abril</option>
+                                <option value="Mayo">Mayo</option>
+                                <option value="Junio">Junio</option>
+                                <option value="Julio">Julio</option>
+                                <option value="Agosto">Agosto</option>
+                                <option value="Septiembre">Septiembre</option>
+                                <option value="Octubre">Octubre</option>
+                                <option value="Noviembre">Noviembre</option>
+                                <option value="Diciembre">Diciembre</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Privilegio:</label>
+                            <select id="editPrivilege" class="form-select">
+                                <option value="Publicador">Publicador</option>
+                                <option value="Precursor auxiliar">Precursor auxiliar</option>
+                                <option value="Precursor regular">Precursor regular</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="checkbox-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editActivityCheckbox">
+                            <label class="form-check-label" for="editActivityCheckbox">
+                                Registro actividad
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos de edición para Publicador -->
+                    <div id="editPublisherFields" class="hidden">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="editPublisherStudiesCheckbox">
+                                <label class="form-check-label" for="editPublisherStudiesCheckbox">
+                                    Registrar estudios bíblicos
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="editPublisherStudiesField" class="hidden row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Número de estudios bíblicos:</label>
+                                <input type="number" id="editPublisherStudiesCount" class="form-control" min="1" max="20" 
+                                       oninput="validateStudiesCountInRealTime(this)">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos de edición para Precursores -->
+                    <div id="editPioneerFields" class="hidden">
+                        <div class="checkbox-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="editPioneerStudiesCheckbox">
+                                <label class="form-check-label" for="editPioneerStudiesCheckbox">
+                                    Registrar estudios bíblicos
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div id="editPioneerStudiesField" class="hidden row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Número de estudios bíblicos:</label>
+                                <input type="number" id="editPioneerStudiesCount" class="form-control" min="1" max="20"
+                                       oninput="validateStudiesCountInRealTime(this)">
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Horas:</label>
+                                <input type="number" id="editHoursField" class="form-control" min="0" step="0.5">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Observaciones:</label>
+                        <textarea id="editObservations" class="form-control" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveEdit" class="btn btn-custom"><i class="bi bi-check-circle"></i> Aceptar</button>
+                    <button id="cancelEdit" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle"></i> Cancelar</button>  
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyAUGuu0TguI_TF6KvgBkKx49HTk5yOCMw4",
+            authDomain: "registroservicio-80517.firebaseapp.com",
+            projectId: "registroservicio-80517",
+            storageBucket: "registroservicio-80517.firebasestorage.app",
+            messagingSenderId: "680461904632",
+            appId: "1:680461904632:web:ff95f9bbf8044da16d290d"
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+
+        // Variables globales
+        let currentUser = null;
+        let assignedGroup = null;
+        let currentEditId = null;
+        let currentEditPublisherId = null;
+        let currentDeleteRecordId = null;
+
+        // Elementos del DOM
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const groupInfo = document.getElementById('groupInfo');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Botones de consulta
+        const userQueryBtn = document.getElementById('userQueryBtn');
+        const privilegeQueryBtn = document.getElementById('privilegeQueryBtn');
+        const groupQueryBtn = document.getElementById('groupQueryBtn');
+
+        // Secciones de consulta
+        const userQuerySection = document.getElementById('userQuerySection');
+        const privilegeQuerySection = document.getElementById('privilegeQuerySection');
+        const groupQuerySection = document.getElementById('groupQuerySection');
+
+        // Elementos de consulta por usuario
+        const userSelect = document.getElementById('userSelect');
+        const userMonthSelect = document.getElementById('userMonthSelect');
+        const searchUserBtn = document.getElementById('searchUserBtn');
+        const backUserBtn = document.getElementById('backUserBtn');
+        const userResults = document.getElementById('userResults');
+
+        // Elementos de consulta por privilegio
+        const privilegeSelect = document.getElementById('privilegeSelect');
+        const privilegeMonthSelect = document.getElementById('privilegeMonthSelect');
+        const searchPrivilegeBtn = document.getElementById('searchPrivilegeBtn');
+        const backPrivilegeBtn = document.getElementById('backPrivilegeBtn');
+        const privilegeResults = document.getElementById('privilegeResults');
+
+        // Elementos de consulta por grupo
+        const groupMonthSelect = document.getElementById('groupMonthSelect');
+        const searchGroupBtn = document.getElementById('searchGroupBtn');
+        const backGroupBtn = document.getElementById('backGroupBtn');
+        const groupResults = document.getElementById('groupResults');
+
+        // Elementos del modal
+        const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+        const saveEdit = document.getElementById('saveEdit');
+
+        // Campos del modal
+        const editName = document.getElementById('editName');
+        const editMonth = document.getElementById('editMonth');
+        const editPrivilege = document.getElementById('editPrivilege');
+        const editObservations = document.getElementById('editObservations');
+        const editActivityCheckbox = document.getElementById('editActivityCheckbox');
+        const editPublisherStudiesCheckbox = document.getElementById('editPublisherStudiesCheckbox');
+        const editPioneerStudiesCheckbox = document.getElementById('editPioneerStudiesCheckbox');
+        const editPublisherStudiesCount = document.getElementById('editPublisherStudiesCount');
+        const editPioneerStudiesCount = document.getElementById('editPioneerStudiesCount');
+        const editHoursField = document.getElementById('editHoursField');
+        const editPublisherFields = document.getElementById('editPublisherFields');
+        const editPioneerFields = document.getElementById('editPioneerFields');
+        const editPublisherStudiesField = document.getElementById('editPublisherStudiesField');
+        const editPioneerStudiesField = document.getElementById('editPioneerStudiesField');
+
+        // FUNCIONES DE VALIDACIÓN PARA ESTUDIOS BÍBLICOS
+        function validateStudiesCount(input) {
+            const value = input.value.trim();
+            
+            // Verificar si está vacío
+            if (value === '') {
+                showWarning('Por favor, ingrese un número de estudios bíblicos');
+                input.focus();
+                return false;
+            }
+            
+            // Verificar que sea un número entero
+            if (!/^\d+$/.test(value)) {
+                showWarning('Solo se permiten números enteros para estudios bíblicos');
+                input.value = '';
+                input.focus();
+                return false;
+            }
+            
+            // Convertir a número y validar que sea mayor que 0
+            const numValue = parseInt(value);
+            if (isNaN(numValue) || numValue <= 0) {
+                showWarning('El número de estudios bíblicos debe ser mayor que 0');
+                input.value = '';
+                input.focus();
+                return false;
+            }
+            
+            // Validar que no exceda el máximo (20)
+            if (numValue > 20) {
+                showWarning('El número de estudios bíblicos no puede ser mayor a 20');
+                input.value = '20';
+                input.focus();
+                return false;
+            }
+            
+            return true;
+        }
+
+        function validateStudiesCountInRealTime(input) {
+            const value = input.value;
+            
+            // Permitir solo números
+            if (!/^\d*$/.test(value)) {
+                input.value = value.replace(/[^\d]/g, '');
+            }
+            
+            // Limitar a 2 dígitos (máximo 20)
+            if (value.length > 2) {
+                input.value = value.slice(0, 2);
+            }
+            
+            // Si el valor es mayor a 20, establecer 20
+            if (parseInt(value) > 20) {
+                input.value = '20';
+            }
+            
+            // Si el valor es 0, limpiar el campo
+            if (value === '0') {
+                input.value = '';
+            }
+        }
+
+        // FUNCIONES DE NOTIFICACIÓN JQUERY
+        function showNotification(message, type = 'warning', duration = 5000) {
+            $('.jquery-alert').remove();
+            
+            const iconClass = getIconForType(type);
+            const alertClass = `jquery-alert-${type}`;
+            
+            const notification = $(`
+                <div class="jquery-alert">
+                    <div class="jquery-alert-content ${alertClass}">
+                        <i class="jquery-alert-icon ${iconClass}"></i>
+                        <span class="jquery-alert-message">${message}</span>
+                        <button class="jquery-alert-close">&times;</button>
+                    </div>
+                </div>
+            `);
+            
+            $('body').append(notification);
+            
+            notification.hide().fadeIn(400);
+            
+            notification.find('.jquery-alert-close').click(function() {
+                closeNotification(notification);
+            });
+            
+            if (duration > 0) {
+                setTimeout(() => {
+                    closeNotification(notification);
+                }, duration);
+            }
+            
+            return notification;
+        }
+        
+        function getIconForType(type) {
+            switch(type) {
+                case 'success': return 'bi bi-check-circle-fill';
+                case 'error': return 'bi bi-exclamation-triangle-fill';
+                case 'warning': return 'bi bi-exclamation-triangle-fill';
+                case 'info': return 'bi bi-info-circle-fill';
+                default: return 'bi bi-info-circle-fill';
+            }
+        }
+        
+        function closeNotification(notification) {
+            notification.fadeOut(400, function() {
+                $(this).remove();
+            });
+        }
+        
+        // FUNCIONES DE CONFIRMACIÓN JQUERY
+        function showConfirm(message, onAccept, onCancel = null) {
+            // Crear overlay
+            const overlay = $('<div class="jquery-confirm-overlay"></div>');
+            
+            // Crear diálogo de confirmación
+            const confirmDialog = $(`
+                <div class="jquery-confirm">
+                    <div class="jquery-confirm-header">
+                        <h4 class="jquery-confirm-title">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            Confirmar acción
+                        </h4>
+                    </div>
+                    <div class="jquery-confirm-body">
+                        ${message}
+                    </div>
+                    <div class="jquery-confirm-footer">
+                        <button class="jquery-confirm-btn jquery-confirm-cancel">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button class="jquery-confirm-btn jquery-confirm-accept">
+                            <i class="bi bi-check-circle"></i> Aceptar
+                        </button>
+                    </div>
+                </div>
+            `);
+            
+            // Agregar al body
+            $('body').append(overlay).append(confirmDialog);
+            
+            // Mostrar con animación
+            overlay.fadeIn(300);
+            confirmDialog.hide().fadeIn(400);
+            
+            // Event listeners para los botones
+            confirmDialog.find('.jquery-confirm-cancel').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            confirmDialog.find('.jquery-confirm-accept').click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onAccept) onAccept();
+            });
+            
+            // Cerrar al hacer click en el overlay
+            overlay.click(function() {
+                closeConfirm(overlay, confirmDialog);
+                if (onCancel) onCancel();
+            });
+            
+            // Cerrar con tecla Escape
+            $(document).on('keydown.confirm', function(e) {
+                if (e.key === 'Escape') {
+                    closeConfirm(overlay, confirmDialog);
+                    if (onCancel) onCancel();
+                }
+            });
+        }
+        
+        function closeConfirm(overlay, confirmDialog) {
+            confirmDialog.fadeOut(300, function() {
+                $(this).remove();
+            });
+            overlay.fadeOut(300, function() {
+                $(this).remove();
+            });
+            $(document).off('keydown.confirm');
+        }
+        
+        // Reemplazar funciones de alerta existentes
+        function showError(message) {
+            showNotification(message, 'error', 5000);
+        }
+        
+        function showSuccess(message) {
+            showNotification(message, 'success', 3000);
+        }
+        
+        function showWarning(message) {
+            showNotification(message, 'warning', 4000);
+        }
+        
+        function showInfo(message) {
+            showNotification(message, 'info', 4000);
+        }
+
+        // Verificar si el usuario está autenticado
+        document.addEventListener('DOMContentLoaded', function() {
+            currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            assignedGroup = currentUser.assigned_group || currentUser.group;
+            if (!assignedGroup) {
+                showError('No se pudo determinar el grupo asignado. Contacte al administrador.');
+                return;
+            }
+
+            const fullName = `${currentUser.name} ${currentUser.lastname}`;
+            welcomeMessage.textContent += fullName;
+            groupInfo.textContent = `Usted está como Auxiliar del grupo: ${assignedGroup}`;
+            
+            loadUsersForGroup();
+            setupEventListeners();
+            
+            // Inicializar detector de orientación
+            handleOrientationChange();
+        });
+
+        // Detector de orientación para tablets
+        function handleOrientationChange() {
+            const isPortrait = window.innerHeight > window.innerWidth;
+            const isTabletSize = window.innerWidth <= 1024 && window.innerWidth >= 768;
+            
+            if (isTabletSize && isPortrait) {
+                // Forzar mostrar cards en tablets verticales
+                document.querySelectorAll('.mobile-cards-container').forEach(container => {
+                    container.style.display = 'block';
+                });
+                document.querySelectorAll('.desktop-table').forEach(table => {
+                    table.style.display = 'none';
+                });
+            }
+        }
+
+        // Ejecutar al cargar y cuando cambie la orientación
+        window.addEventListener('load', handleOrientationChange);
+        window.addEventListener('resize', handleOrientationChange);
+        window.addEventListener('orientationchange', handleOrientationChange);
+
+        // Función para determinar si debe usarse la vista móvil en tablets
+        function forceMobileViewOnTablets() {
+            const isTablet = window.innerWidth <= 1024 && window.innerWidth >= 768;
+            const isPortrait = window.innerHeight > window.innerWidth;
+            
+            return isTablet && isPortrait;
+        }
+
+        function setupEventListeners() {
+            // Event listeners para botones de búsqueda
+            if (searchUserBtn) {
+                searchUserBtn.addEventListener('click', searchUserRecords);
+            }
+            
+            if (searchPrivilegeBtn) {
+                searchPrivilegeBtn.addEventListener('click', searchPrivilegeRecords);
+            }
+            
+            if (searchGroupBtn) {
+                searchGroupBtn.addEventListener('click', searchGroupRecords);
+            }
+            
+            saveEdit.addEventListener('click', saveRecordChanges);
+
+            editPrivilege.addEventListener('change', toggleEditFields);
+            editActivityCheckbox.addEventListener('change', toggleEditFields);
+            editPublisherStudiesCheckbox.addEventListener('change', function() {
+                editPublisherStudiesField.classList.toggle('hidden', !this.checked);
+            });
+            editPioneerStudiesCheckbox.addEventListener('change', function() {
+                editPioneerStudiesField.classList.toggle('hidden', !this.checked);
+            });
+        }
+
+        function showQuerySection(type) {
+            // Ocultar todas las secciones principales primero
+            document.querySelector('.row.g-4').style.display = 'none';
+            document.querySelector('.accordion').style.display = 'none';
+            userQuerySection.style.display = 'none';
+            privilegeQuerySection.style.display = 'none';
+            groupQuerySection.style.display = 'none';
+            
+            if (type === 'user') {
+                userQuerySection.style.display = 'block';
+            } else if (type === 'privilege') {
+                privilegeQuerySection.style.display = 'block';
+            } else if (type === 'group') {
+                groupQuerySection.style.display = 'block';
+            }
+        }
+
+        function hideQuerySection(type) {
+            userQuerySection.style.display = 'none';
+            privilegeQuerySection.style.display = 'none';
+            groupQuerySection.style.display = 'none';
+            
+            // Mostrar las opciones principales nuevamente
+            document.querySelector('.row.g-4').style.display = 'flex';
+            document.querySelector('.accordion').style.display = 'block';
+            
+            // Limpiar resultados
+            if (type === 'user') {
+                userResults.innerHTML = '';
+            } else if (type === 'privilege') {
+                privilegeResults.innerHTML = '';
+            } else if (type === 'group') {
+                groupResults.innerHTML = '';
+            }
+        }
+
+        // Función para eliminar acentos y caracteres especiales
+        function eliminarAcentos(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        }
+
+        async function loadUsersForGroup() {
+            try {
+                if (!assignedGroup) {
+                    showError('No se pudo cargar el grupo asignado');
+                    return;
+                }
+
+                const groupNumber = parseInt(assignedGroup);
+                if (isNaN(groupNumber)) {
+                    showError('El grupo asignado no es un número válido');
+                    return;
+                }
+
+                const publishersQuery = await db.collection('publishers')
+                    .where('group', '==', groupNumber)
+                    .get();
+                
+                userSelect.innerHTML = '<option value="">-- Seleccione un usuario --</option>';
+                
+                publishersQuery.forEach(doc => {
+                    const publisherData = doc.data();
+                    if (publisherData.name && publisherData.lastname) {
+                        const pub_id = eliminarAcentos(`${publisherData.name}${publisherData.lastname}@_${publisherData.group}`)
+                            .replace(/\s+/g, '');
+                        
+                        const fullName = `${publisherData.name} ${publisherData.lastname}`;
+                        const option = document.createElement('option');
+                        option.value = pub_id;
+                        option.textContent = fullName;
+                        option.setAttribute('data-publisher-id', doc.id);
+                        userSelect.appendChild(option);
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error al cargar usuarios:', error);
+                showError('Error al cargar los usuarios: ' + error.message);
+            }
+        }
+
+        async function searchUserRecords() {
+            const pub_id = userSelect.value;
+            const month = userMonthSelect.value;
+            
+            if (!pub_id || !month) {
+                showWarning('Por favor, seleccione un usuario y un mes');
+                return;
+            }
+            
+            try {
+                let serviceQuery;
+                
+                serviceQuery = await db.collection('service_register')
+                    .where('pub_id', '==', pub_id)
+                    .where('month', '==', month)
+                    .get();
+                
+                if (serviceQuery.empty) {
+                    console.log('Búsqueda exacta falló, intentando búsqueda ampliada...');
+                    
+                    const allRecords = await db.collection('service_register')
+                        .where('pub_id', '==', pub_id)
+                        .get();
+                    
+                    const filteredDocs = allRecords.docs.filter(doc => {
+                        const recordMonth = doc.data().month;
+                        return recordMonth && recordMonth.toLowerCase() === month.toLowerCase();
+                    });
+                    
+                    serviceQuery = {
+                        empty: filteredDocs.length === 0,
+                        size: filteredDocs.length,
+                        forEach: (callback) => filteredDocs.forEach(callback),
+                        docs: filteredDocs
+                    };
+                }
+                
+                let userName = 'Usuario no encontrado';
+                const selectedOption = userSelect.options[userSelect.selectedIndex];
+                userName = selectedOption.textContent;
+                
+                displayUserResults(serviceQuery, userName, month);
+            } catch (error) {
+                console.error('Error en searchUserRecords:', error);
+                showError('Error al buscar registros: ' + error.message);
+            }
+        }
+
+        function displayUserResults(querySnapshot, userName, month) {
+            if (querySnapshot.empty) {
+                userResults.innerHTML = '<div class="alert alert-info">No se encontraron registros para este usuario en el mes seleccionado.</div>';
+                return;
+            }
+            
+            const totalRecords = querySnapshot.size || querySnapshot.docs.length;
+            const useMobileView = window.innerWidth <= 1024 || forceMobileViewOnTablets();
+            
+            // TÍTULO COMÚN - FUERA DE AMBAS SECCIONES
+            let commonTitle = `
+                <h4 class="mb-3">Resultados para ${userName} - ${month}</h4>          
+            `;
+            
+            let desktopHtml = `
+                <div class="desktop-table" style="display: ${useMobileView ? 'none' : 'block'}">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Mes</th>
+                                    <th>Privilegio</th>
+                                    <th>Reg. Actividad</th>
+                                    <th>Horas</th>
+                                    <th>Estudios</th>
+                                    <th>Observaciones</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            let mobileHtml = `
+                <div class="mobile-cards-container" style="display: ${useMobileView ? 'block' : 'none'}">
+            `;
+            
+            querySnapshot.forEach(doc => {
+                const data = doc.data();
+                const regActividad = data.hasActivity ? 
+                    '<span class="badge bg-success">Sí</span>' : 
+                    '<span class="badge bg-danger">No</span>';
+                
+                // HTML para tabla (escritorio)
+                desktopHtml += `
+                <tr>
+                    <td>${userName}</td>
+                    <td>${data.month}</td>
+                    <td>${data.privilege || 'No especificado'}</td>
+                    <td>${regActividad}</td>
+                    <td>${data.hours || 0}</td>
+                    <td>${data.studiesCount || data.studies || 0}</td>
+                    <td>${data.observations || 'Ninguna'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Editar registro">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Eliminar registro">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+                
+                // HTML para cards (móviles)
+                mobileHtml += `
+                    <div class="mobile-card">
+                        <div class="mobile-card-header">
+                            <h3 class="mobile-card-title">${userName}</h3>
+                        </div>
+                        <div class="mobile-card-body">
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Mes:</span>
+                                <span class="mobile-card-value">${data.month}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Privilegio:</span>
+                                <span class="mobile-card-value">${data.privilege || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Actividad:</span>
+                                <span class="mobile-card-value">${regActividad}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Horas:</span>
+                                <span class="mobile-card-value">${data.hours || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Estudios:</span>
+                                <span class="mobile-card-value">${data.studiesCount || data.studies || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Observaciones:</span>
+                                <span class="mobile-card-value">${data.observations || 'Ninguna'}</span>
+                            </div>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            desktopHtml += `
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+            
+            mobileHtml += '</div>';
+            
+            // COMBINAR TODO: Título común + sección escritorio + sección móvil
+            userResults.innerHTML = commonTitle + desktopHtml + mobileHtml;
+
+            userResults.innerHTML += `
+                <div class="mt-3 text-center text-muted">
+                    <small>Mostrando ${totalRecords} registro(s)</small>
+                </div>
+            `;
+            
+            // Agregar event listeners para ambos (tabla y cards)
+            userResults.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-id')));
+            });
+            
+            userResults.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => confirmDeleteRecord(btn.getAttribute('data-id')));
+            });
+            
+            const tooltipTriggerListUser = userResults.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipListUser = [...tooltipTriggerListUser].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        }
+        
+        // FUNCIÓN MODIFICADA: Ahora usa la confirmación de jQuery
+        function confirmDeleteRecord(recordId) {
+            showConfirm(
+                '¿Está seguro de que desea eliminar este registro? Esta acción no se puede deshacer.',
+                function() {
+                    // Función de aceptar
+                    deleteRecord(recordId);
+                },
+                function() {
+                    // Función de cancelar
+                    showInfo('Eliminación cancelada');
+                }
+            );
+        }
+
+        async function searchPrivilegeRecords() {
+            const privilege = privilegeSelect.value;
+            const month = privilegeMonthSelect.value;
+            
+            if (!privilege || !month) {
+                showWarning('Por favor, seleccione un privilegio y un mes');
+                return;
+            }
+            
+            try {
+                if (!assignedGroup) {
+                    showError('No se pudo determinar el grupo asignado');
+                    return;
+                }
+
+                const groupNumber = parseInt(assignedGroup);
+                if (isNaN(groupNumber)) {
+                    showError('El grupo asignado no es un número válido');
+                    return;
+                }
+
+                const serviceQuery = await db.collection('service_register')
+                    .where('group', '==', groupNumber)
+                    .where('privilege', '==', privilege)
+                    .where('month', '==', month)
+                    .get();
+                
+                displayPrivilegeResults(serviceQuery, privilege, month);
+            } catch (error) {
+                console.error('Error en searchPrivilegeRecords:', error);
+                showError('Error al buscar registros: ' + error.message);
+            }
+        }
+
+        async function displayPrivilegeResults(querySnapshot, privilege, month) {
+            if (querySnapshot.empty) {
+                privilegeResults.innerHTML = '<div class="alert alert-info">No se encontraron registros para este privilegio en el mes seleccionado.</div>';
+                return;
+            }
+            
+            const totalRecords = querySnapshot.size || querySnapshot.docs.length;
+            const useMobileView = window.innerWidth <= 1024 || forceMobileViewOnTablets();
+            
+            // TÍTULO COMÚN - FUERA DE AMBAS SECCIONES
+            let commonTitle = `
+                <h4 class="mb-3">Resultados para privilegio: ${privilege} - ${month}</h4>
+            `;
+            
+            let desktopHtml = `
+                <div class="desktop-table" style="display: ${useMobileView ? 'none' : 'block'}">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Mes</th>
+                                    <th>Privilegio</th>
+                                    <th>Reg. Actividad</th>
+                                    <th>Horas</th>
+                                    <th>Estudios</th>
+                                    <th>Observaciones</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            let mobileHtml = `
+                <div class="mobile-cards-container" style="display: ${useMobileView ? 'block' : 'none'}">
+            `;
+            
+            for (const doc of querySnapshot.docs) {
+                const data = doc.data();
+                const regActividad = data.hasActivity ? 
+                    '<span class="badge bg-success">Sí</span>' : 
+                    '<span class="badge bg-danger">No</span>';
+                
+                let userName = 'Usuario no encontrado';
+                
+                const publisherQuery = await db.collection('publishers')
+                    .where('group', '==', data.group)
+                    .get();
+                
+                if (!publisherQuery.empty) {
+                    const matchingPublisher = publisherQuery.docs.find(pubDoc => {
+                        const pubData = pubDoc.data();
+                        const calculatedPubId = eliminarAcentos(`${pubData.name}${pubData.lastname}@_${pubData.group}`)
+                            .replace(/\s+/g, '');
+                        return calculatedPubId === data.pub_id;
+                    });
+                    
+                    if (matchingPublisher) {
+                        const userData = matchingPublisher.data();
+                        userName = `${userData.name} ${userData.lastname}`;
+                    }
+                }
+                
+                // HTML para tabla (escritorio)
+                desktopHtml += `
+                <tr>
+                    <td>${userName}</td>
+                    <td>${data.month}</td>
+                    <td>${data.privilege || 'No especificado'}</td>
+                    <td>${regActividad}</td>
+                    <td>${data.hours || 0}</td>
+                    <td>${data.studiesCount || data.studies || 0}</td>
+                    <td>${data.observations || 'Ninguna'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Editar registro">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Eliminar registro">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+                
+                // HTML para cards (móviles)
+                mobileHtml += `
+                    <div class="mobile-card">
+                        <div class="mobile-card-header">
+                            <h3 class="mobile-card-title">${userName}</h3>
+                        </div>
+                        <div class="mobile-card-body">
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Mes:</span>
+                                <span class="mobile-card-value">${data.month}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Privilegio:</span>
+                                <span class="mobile-card-value">${data.privilege || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Actividad:</span>
+                                <span class="mobile-card-value">${regActividad}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Horas:</span>
+                                <span class="mobile-card-value">${data.hours || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Estudios:</span>
+                                <span class="mobile-card-value">${data.studiesCount || data.studies || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Observaciones:</span>
+                                <span class="mobile-card-value">${data.observations || 'Ninguna'}</span>
+                            </div>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            desktopHtml += `
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+            
+            mobileHtml += '</div>';
+            
+            // SOLO UNA VEZ: Combinar título común + sección escritorio + sección móvil
+            privilegeResults.innerHTML = commonTitle + desktopHtml + mobileHtml;
+
+            privilegeResults.innerHTML += `
+                <div class="mt-3 text-center text-muted">
+                    <small>Mostrando ${totalRecords} registro(s) de la consulta por ${privilege.toLowerCase()}</small>
+                </div>
+            `;
+            
+            privilegeResults.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-id')));
+            });
+            
+            privilegeResults.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => confirmDeleteRecord(btn.getAttribute('data-id')));
+            });
+
+            const tooltipTriggerListPrivilege = privilegeResults.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipListPrivilege = [...tooltipTriggerListPrivilege].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        }
+        
+
+        async function searchGroupRecords() {
+            const month = groupMonthSelect.value;
+            
+            if (!month) {
+                showWarning('Por favor, seleccione un mes');
+                return;
+            }
+            
+            try {
+                if (!assignedGroup) {
+                    showError('No se pudo determinar el grupo asignado');
+                    return;
+                }
+
+                const groupNumber = parseInt(assignedGroup);
+                if (isNaN(groupNumber)) {
+                    showError('El grupo asignado no es un número válido');
+                    return;
+                }
+
+                const serviceQuery = await db.collection('service_register')
+                    .where('group', '==', groupNumber)
+                    .where('month', '==', month)
+                    .get();
+                
+                displayGroupResults(serviceQuery, month);
+            } catch (error) {
+                console.error('Error en searchGroupRecords:', error);
+                showError('Error al buscar registros: ' + error.message);
+            }
+        }
+
+        async function displayGroupResults(querySnapshot, month) {
+            if (querySnapshot.empty) {
+                groupResults.innerHTML = '<div class="alert alert-info">No se encontraron registros para el grupo en el mes seleccionado.</div>';
+                return;
+            }
+            
+            const totalRecords = querySnapshot.size || querySnapshot.docs.length;
+            const useMobileView = window.innerWidth <= 1024 || forceMobileViewOnTablets();
+            
+            // TÍTULO COMÚN - FUERA DE AMBAS SECCIONES
+            let commonTitle = `
+                <h4 class="mb-3">Resultados para el grupo ${assignedGroup} - ${month}</h4>
+            `;
+            
+            let desktopHtml = `
+                <div class="desktop-table" style="display: ${useMobileView ? 'none' : 'block'}">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Nombre</th>
+                                    <th>Mes</th>
+                                    <th>Privilegio</th>
+                                    <th>Reg. Actividad</th>
+                                    <th>Horas</th>
+                                    <th>Estudios</th>
+                                    <th>Observaciones</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+            `;
+            
+            let mobileHtml = `
+                <div class="mobile-cards-container" style="display: ${useMobileView ? 'block' : 'none'}">
+            `;
+            
+            for (const doc of querySnapshot.docs) {
+                const data = doc.data();
+                const regActividad = data.hasActivity ? 
+                    '<span class="badge bg-success">Sí</span>' : 
+                    '<span class="badge bg-danger">No</span>';
+                
+                let userName = 'Usuario no encontrado';
+                
+                const publisherQuery = await db.collection('publishers')
+                    .where('group', '==', data.group)
+                    .get();
+                
+                if (!publisherQuery.empty) {
+                    const matchingPublisher = publisherQuery.docs.find(pubDoc => {
+                        const pubData = pubDoc.data();
+                        const calculatedPubId = eliminarAcentos(`${pubData.name}${pubData.lastname}@_${pubData.group}`)
+                            .replace(/\s+/g, '');
+                        return calculatedPubId === data.pub_id;
+                    });
+                    
+                    if (matchingPublisher) {
+                        const userData = matchingPublisher.data();
+                        userName = `${userData.name} ${userData.lastname}`;
+                    } else {
+                        console.log('No se encontró publicador para pub_id:', data.pub_id);
+                    }
+                }
+                
+                // HTML para tabla (escritorio)
+                desktopHtml += `
+                <tr>
+                    <td>${userName}</td>
+                    <td>${data.month}</td>
+                    <td>${data.privilege || 'No especificado'}</td>
+                    <td>${regActividad}</td>
+                    <td>${data.hours || 0}</td>
+                    <td>${data.studiesCount || data.studies || 0}</td>
+                    <td>${data.observations || 'Ninguna'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Editar registro">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}" data-bs-toggle="tooltip" data-bs-title="Eliminar registro">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+                
+                // HTML para cards (móviles)
+                mobileHtml += `
+                    <div class="mobile-card">
+                        <div class="mobile-card-header">
+                            <h3 class="mobile-card-title">${userName}</h3>
+                        </div>
+                        <div class="mobile-card-body">
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Mes:</span>
+                                <span class="mobile-card-value">${data.month}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Privilegio:</span>
+                                <span class="mobile-card-value">${data.privilege || 'No especificado'}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Actividad:</span>
+                                <span class="mobile-card-value">${regActividad}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Horas:</span>
+                                <span class="mobile-card-value">${data.hours || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Estudios:</span>
+                                <span class="mobile-card-value">${data.studiesCount || data.studies || 0}</span>
+                            </div>
+                            <div class="mobile-card-field">
+                                <span class="mobile-card-label">Observaciones:</span>
+                                <span class="mobile-card-value">${data.observations || 'Ninguna'}</span>
+                            </div>
+                        </div>
+                        <div class="mobile-card-actions">
+                            <button class="btn btn-sm btn-warning edit-btn" data-id="${doc.id}">
+                                <i class="bi bi-pencil"></i> Editar
+                            </button>
+                            <button class="btn btn-sm btn-danger delete-btn" data-id="${doc.id}">
+                                <i class="bi bi-trash"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            desktopHtml += `
+                    </tbody>
+                </table>
+            </div>
+        </div>`;
+            
+            mobileHtml += '</div>';
+            
+            // SOLO UNA VEZ: Combinar título común + sección escritorio + sección móvil
+            groupResults.innerHTML = commonTitle + desktopHtml + mobileHtml;
+
+            groupResults.innerHTML += `
+                <div class="mt-3 text-center text-muted">
+                    <small>Mostrando ${totalRecords} registro(s) del grupo ${assignedGroup} - ${month}</small>
+                </div>
+            `;
+            
+            groupResults.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => openEditModal(btn.getAttribute('data-id')));
+            });
+            
+            groupResults.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => confirmDeleteRecord(btn.getAttribute('data-id')));
+            });
+            
+            const tooltipTriggerList = groupResults.querySelectorAll('[data-bs-toggle="tooltip"]');
+            const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+        }
+
+        async function openEditModal(recordId) {
+            try {
+                resetEditModal();
+                
+                const recordDoc = await db.collection('service_register').doc(recordId).get();
+                
+                if (!recordDoc.exists) {
+                    showError('El registro no existe');
+                    return;
+                }
+                
+                const recordData = recordDoc.data();
+                        
+                let userName = 'Usuario no encontrado';
+                let publisherId = '';
+                
+                const publisherQuery = await db.collection('publishers')
+                    .where('group', '==', recordData.group)
+                    .get();
+                
+                if (!publisherQuery.empty) {
+                    const matchingPublisher = publisherQuery.docs.find(pubDoc => {
+                        const pubData = pubDoc.data();
+                        const calculatedPubId = eliminarAcentos(`${pubData.name}${pubData.lastname}@_${pubData.group}`)
+                            .replace(/\s+/g, '');
+                        return calculatedPubId === recordData.pub_id;
+                    });
+                    
+                    if (matchingPublisher) {
+                        const userData = matchingPublisher.data();
+                        userName = `${userData.name} ${userData.lastname}`;
+                        publisherId = matchingPublisher.id;
+                    }
+                }
+                
+                editName.value = userName;
+                editMonth.value = recordData.month || '';
+                editPrivilege.value = recordData.privilege || 'Publicador';
+                editObservations.value = recordData.observations || '';
+                
+                const hasActivity = recordData.hasActivity || false;
+                const hasStudies = recordData.hasStudies || false;
+                const studiesCount = recordData.studiesCount || recordData.studies || 0;
+                const hours = recordData.hours || 0;
+                
+                editActivityCheckbox.checked = hasActivity;
+                
+                if (hasActivity) {
+                    if (recordData.privilege === 'Publicador') {
+                        editPublisherStudiesCheckbox.checked = hasStudies;
+                        editPublisherStudiesCount.value = studiesCount;
+                        if (hasStudies) {
+                            editPublisherStudiesField.classList.remove('hidden');
+                        }
+                        editPublisherFields.classList.remove('hidden');
+                    } else {
+                        editPioneerStudiesCheckbox.checked = hasStudies;
+                        editPioneerStudiesCount.value = studiesCount;
+                        editHoursField.value = hours;
+                        if (hasStudies) {
+                            editPioneerStudiesField.classList.remove('hidden');
+                        }
+                        editPioneerFields.classList.remove('hidden');
+                    }
+                }
+                
+                currentEditId = recordId;
+                currentEditPublisherId = publisherId;
+                
+                editModal.show();
+                
+            } catch (error) {
+                console.error('Error al abrir modal:', error);
+                showError('Error al cargar el registro: ' + error.message);
+            }
+        }
+
+        function resetEditModal() {
+            editName.value = '';
+            editMonth.selectedIndex = 0;
+            editPrivilege.selectedIndex = 0;
+            editObservations.value = '';
+            editActivityCheckbox.checked = false;
+            editPublisherStudiesCheckbox.checked = false;
+            editPioneerStudiesCheckbox.checked = false;
+            editPublisherStudiesCount.value = '';
+            editPioneerStudiesCount.value = '';
+            editHoursField.value = '';
+            
+            editPublisherFields.classList.add('hidden');
+            editPioneerFields.classList.add('hidden');
+            editPublisherStudiesField.classList.add('hidden');
+            editPioneerStudiesField.classList.add('hidden');
+            
+            currentEditId = null;
+            currentEditPublisherId = null;
+        }
+
+        function closeEditModal() {
+            editModal.hide();
+            resetEditModal();
+        }
+
+        async function saveRecordChanges() {
+            if (!currentEditId) return;
+            
+            try {
+                const month = editMonth.value;
+                const privilege = editPrivilege.value;
+                const activity = editActivityCheckbox.checked;
+                const observations = editObservations.value;
+
+                if (!month || !privilege) {
+                    showWarning('Por favor, complete todos los campos obligatorios.');
+                    return;
+                }
+
+                const currentDoc = await db.collection('service_register').doc(currentEditId).get();
+                const currentData = currentDoc.data();
+                const grupo = currentUser.assigned_group || currentUser.group;
+
+                const existingRecordQuery = await db.collection('service_register')
+                    .where('pub_id', '==', currentData.pub_id)
+                    .where('month', '==', month)
+                    .where('group', '==', parseInt(grupo))
+                    .get();
+
+                let duplicateExists = false;
+                existingRecordQuery.forEach(doc => {
+                    if (doc.id !== currentEditId) {
+                        duplicateExists = true;
+                    }
+                });
+
+                if (duplicateExists) {
+                    showWarning('Registro ya almacenado, favor de revisar los datos. Ya existe un registro para este publicador en el mes de ' + month + '.');
+                    return;
+                }
+
+                let recordData = {
+                    month: month,
+                    privilege: privilege,
+                    hasActivity: activity,
+                    observations: observations,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (month !== currentData.month) {
+                    const publisherQuery = await db.collection('publishers')
+                        .where('group', '==', currentData.group)
+                        .get();
+                    
+                    if (!publisherQuery.empty) {
+                        const matchingPublisher = publisherQuery.docs.find(pubDoc => {
+                            const pubData = pubDoc.data();
+                            const calculatedPubId = eliminarAcentos(`${pubData.name}${pubData.lastname}@_${pubData.group}`)
+                                .replace(/\s+/g, '');
+                            return calculatedPubId === currentData.pub_id;
+                        });
+                        
+                        if (matchingPublisher) {
+                            const pubData = matchingPublisher.data();
+                            const pub_id = eliminarAcentos(`${pubData.name}${pubData.lastname}@_${pubData.group}`)
+                                .replace(/\s+/g, '');
+                            recordData.pub_id = pub_id;
+                        }
+                    }
+                }
+
+                if (activity) {
+                    if (privilege === 'Publicador') {
+                        const hasStudies = editPublisherStudiesCheckbox.checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PUBLICADOR
+                        if (hasStudies) {
+                            if (!validateStudiesCount(editPublisherStudiesCount)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(editPublisherStudiesCount.value) || 0;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        recordData.hours = 0;
+                    } else {
+                        const hasStudies = editPioneerStudiesCheckbox.checked;
+                        recordData.hasStudies = hasStudies;
+                        
+                        // VALIDACIÓN PARA ESTUDIOS BÍBLICOS DE PRECURSOR
+                        if (hasStudies) {
+                            if (!validateStudiesCount(editPioneerStudiesCount)) {
+                                return; // Detener la ejecución si la validación falla
+                            }
+                            recordData.studiesCount = parseInt(editPioneerStudiesCount.value) || 0;
+                        } else {
+                            recordData.studiesCount = 0;
+                        }
+                        recordData.hours = parseFloat(editHoursField.value) || 0;
+                    }
+                } else {
+                    recordData.hasStudies = false;
+                    recordData.studiesCount = 0;
+                    recordData.hours = 0;
+                }
+
+                await db.collection('service_register').doc(currentEditId).update(recordData);
+                
+                showSuccess('Registro actualizado correctamente.');
+                closeEditModal();
+                
+                if (userQuerySection.style.display === 'block') {
+                    searchUserRecords();
+                } else if (privilegeQuerySection.style.display === 'block') {
+                    searchPrivilegeRecords();
+                } else if (groupQuerySection.style.display === 'block') {
+                    searchGroupRecords();
+                }
+                
+            } catch (error) {
+                console.error('Error al guardar cambios:', error);
+                showError('Error al actualizar el registro: ' + error.message);
+            }
+        }
+
+        // FUNCIÓN ORIGINAL DE ELIMINAR (sin cambios)
+        async function deleteRecord(recordId) {
+            try {
+                await db.collection('service_register').doc(recordId).delete();
+                showSuccess('Registro eliminado correctamente.');
+                
+                if (userQuerySection.style.display === 'block') {
+                    searchUserRecords();
+                } else if (privilegeQuerySection.style.display === 'block') {
+                    searchPrivilegeRecords();
+                } else if (groupQuerySection.style.display === 'block') {
+                    searchGroupRecords();
+                }
+            } catch (error) {
+                console.error('Error al eliminar registro:', error);
+                showError('Error al eliminar el registro: ' + error.message);
+            }
+        }
+
+        function toggleEditFields() {
+            const privilege = editPrivilege.value;
+            const activity = editActivityCheckbox.checked;
+            
+            editPublisherFields.classList.add('hidden');
+            editPioneerFields.classList.add('hidden');
+            editPublisherStudiesField.classList.add('hidden');
+            editPioneerStudiesField.classList.add('hidden');
+            
+            if (!activity) return;
+            
+            if (privilege === 'Publicador') {
+                editPublisherFields.classList.remove('hidden');
+                if (editPublisherStudiesCheckbox.checked) {
+                    editPublisherStudiesField.classList.remove('hidden');
+                }
+            } else {
+                editPioneerFields.classList.remove('hidden');
+                if (editPioneerStudiesCheckbox.checked) {
+                    editPioneerStudiesField.classList.remove('hidden');
+                }
+            }
+        }
+
+        function logout() {
+            window.location.href = 'overseas_and_assistants_landingPage.html';
+        }
+    </script>
+</body>
+</html>
